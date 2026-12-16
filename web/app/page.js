@@ -1,8 +1,11 @@
-import Image from "next/image";
+import Hero from "@/components/home/Hero";
+import Statistics from "@/components/home/Statistics";
 
 export default function Home() {
   return (
-    <div>
-    </div>
+    <>
+      <Hero />
+      <Statistics />
+    </>
   );
 }
