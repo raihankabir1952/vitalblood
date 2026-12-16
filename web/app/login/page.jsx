@@ -12,6 +12,8 @@ import {
   Heart,
   LogIn,
 } from "lucide-react";
+import { toast } from "sonner";
+import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -39,17 +41,42 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (!formData.email || !formData.password) {
+      setError("Please enter your email and password.");
+      toast.error("Please enter your email and password.");
+      return;
+    }
+
     setLoading(true);
 
+    const toastId = toast.loading("Logging in...");
+
     try {
-      // Temporary: Better Auth integration will be added later
-      console.log("Login Data:", formData);
+      const { error } = await authClient.signIn.email({
+        email: formData.email,
+        password: formData.password,
+      });
 
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      if (error) {
+        setError(error.message);
+        toast.error(error.message, { id: toastId });
+        return;
+      }
 
-      alert("Login form is ready! Authentication is coming next.");
+      toast.success("Login successful!", {
+        id: toastId,
+      });
+
+      window.location.href = "/dashboard";
     } catch (error) {
+      console.error("Login error:", error);
+
       setError("Something went wrong. Please try again.");
+
+      toast.error("Something went wrong. Please try again.", {
+        id: toastId,
+      });
     } finally {
       setLoading(false);
     }

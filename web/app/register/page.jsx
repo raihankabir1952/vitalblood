@@ -4,6 +4,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 import {
   User,
   Mail,
@@ -45,6 +47,7 @@ export default function RegisterPage() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false)
 
   const [formData, setFormData] = useState({
     name: "",
@@ -102,22 +105,25 @@ export default function RegisterPage() {
   };
 
   // Handle registration form submission
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
     if (formData.password.length < 8) {
       setError("Password must be at least 8 characters long.");
+      toast.error("Password must be at least 8 characters long.");
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords do not match.");
+      toast.error("Passwords do not match.");
       return;
     }
 
     if (!formData.district || !formData.upazila) {
       setError("Please select your district and upazila.");
+      toast.error("Please select your district and upazila.");
       return;
     }
 
@@ -129,26 +135,42 @@ export default function RegisterPage() {
       (upazila) => upazila.id === formData.upazila
     );
 
-    const registrationData = {
-      name: formData.name,
-      email: formData.email,
-      bloodGroup: formData.bloodGroup,
-      district: {
-        id: selectedDistrict.id,
-        name: selectedDistrict.name,
-      },
-      upazila: {
-        id: selectedUpazila.id,
-        name: selectedUpazila.name,
-      },
-      avatar,
-      password: formData.password,
-    };
+    if (!selectedDistrict || !selectedUpazila) {
+      toast.error("Invalid district or upazila selection.");
+      return;
+    }
 
-    // Temporary: API integration will be added later
-    console.log("Registration Data:", registrationData);
+    setIsLoading(true);
+    const toastId = toast.loading("Creating your account...");
 
-    alert("Registration form is ready! API integration is coming next.");
+    try {
+      const { error } = await authClient.signUp.email({
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        bloodGroup: formData.bloodGroup,
+        district: selectedDistrict.name,
+        upazila: selectedUpazila.name,
+      });
+
+      if (error) {
+        toast.error(error.message, { id: toastId });
+        return;
+      }
+
+      toast.success("Account created successfully!", {
+        id: toastId,
+      });
+
+      window.location.href = "/login";
+    } catch (error) {
+      console.error("Registration error:", error);
+      toast.error("Something went wrong. Please try again.", {
+        id: toastId,
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -466,9 +488,10 @@ export default function RegisterPage() {
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full rounded-lg bg-[#7F1D1D] py-3 font-semibold text-white transition hover:bg-[#DC2626]"
+              disabled={isLoading}
+              className="w-full rounded-lg bg-[#7F1D1D] py-3 font-semibold text-white transition hover:bg-[#DC2626] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Create Account
+              {isLoading ? "Creating Account..." : "Create Account"}
             </button>
           </form>
 
