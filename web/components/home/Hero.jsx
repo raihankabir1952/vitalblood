@@ -80,7 +80,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="relative h-[650px] min-h-[550px] overflow-hidden">
+    <section className="relative min-h-screen w-full overflow-hidden">
       {/* Background Image Slider */}
       <AnimatePresence initial={false} custom={direction}>
         <motion.div
@@ -111,7 +111,7 @@ export default function Hero() {
       </AnimatePresence>
 
       {/* Hero Content */}
-      <div className="relative z-10 flex h-full items-center">
+      <div className="relative z-10 flex min-h-screen items-center pt-20">
         <div className="mx-auto w-full max-w-7xl px-6">
           <AnimatePresence mode="wait">
             <motion.div

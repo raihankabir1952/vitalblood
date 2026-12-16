@@ -4,10 +4,18 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const pathname = usePathname();
+
+  const isAuthPage =
+    pathname === "/register" || pathname === "/login";
+
+  const showBackground = isScrolled || isAuthPage;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -21,6 +29,10 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Donors", href: "/donors" },
@@ -28,14 +40,14 @@ const Navbar = () => {
     { name: "About Us", href: "/about" },
   ];
 
-  const linkColor = isScrolled
+  const linkColor = showBackground
     ? "text-[#7F1D1D] hover:text-[#DC2626]"
     : "text-white hover:text-[#FCA5A5]";
 
   return (
     <header
       className={`fixed left-0 top-0 z-50 w-full transition-all duration-300 ${
-        isScrolled
+        showBackground
           ? "border-b border-[#7F1D1D]/10 bg-[#F5F0E8] shadow-md"
           : "border-b border-transparent bg-transparent"
       }`}
@@ -46,7 +58,7 @@ const Navbar = () => {
         <Link href="/" className="flex items-center gap-2">
           <div
             className={`flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300 ${
-              isScrolled ? "bg-white shadow-sm" : "bg-white/95"
+              showBackground ? "bg-white shadow-sm" : "bg-white/95"
             }`}
           >
             <Image
@@ -61,7 +73,7 @@ const Navbar = () => {
 
           <span
             className={`text-2xl font-bold transition-colors duration-300 ${
-              isScrolled ? "text-[#7F1D1D]" : "text-white"
+              showBackground ? "text-[#7F1D1D]" : "text-white"
             }`}
           >
             VitalBlood
@@ -86,7 +98,7 @@ const Navbar = () => {
           <Link
             href="/login"
             className={`rounded-lg border px-5 py-2 text-sm font-semibold transition-all duration-300 ${
-              isScrolled
+              showBackground
                 ? "border-[#7F1D1D] text-[#7F1D1D] hover:bg-[#7F1D1D] hover:text-white"
                 : "border-white text-white hover:bg-white hover:text-[#7F1D1D]"
             }`}
@@ -106,7 +118,7 @@ const Navbar = () => {
         <button
           onClick={() => setIsOpen(!isOpen)}
           className={`rounded-lg p-2 transition-colors duration-300 md:hidden ${
-            isScrolled
+            showBackground
               ? "text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
               : "text-white hover:bg-white/10"
           }`}
