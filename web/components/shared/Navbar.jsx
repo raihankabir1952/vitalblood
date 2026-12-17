@@ -4,19 +4,29 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { authClient, useSession } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
   const pathname = usePathname();
+  const router = useRouter();
 
+  // Get logged-in user session
+  const { data: session, isPending } = useSession();
+
+  const user = session?.user;
   const isAuthPage =
     pathname === "/register" || pathname === "/login";
 
-  const showBackground = isScrolled || isAuthPage;
+  const isDashboard = pathname.startsWith("/dashboard");
 
+  const showBackground = isScrolled || isAuthPage || isDashboard;
+
+  // Handle scroll
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
@@ -29,6 +39,7 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Close mobile menu after navigation
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
@@ -44,22 +55,90 @@ const Navbar = () => {
     ? "text-[#7F1D1D] hover:text-[#DC2626]"
     : "text-white hover:text-[#FCA5A5]";
 
+  // Handle logout
+  const handleLogout = async () => {
+    const toastId = toast.loading("Signing out...");
+
+    try {
+      const { error } = await authClient.signOut();
+
+      if (error) {
+        toast.error(error.message, { id: toastId });
+        return;
+      }
+
+      toast.success("Logged out successfully!", {
+        id: toastId,
+      });
+
+      setIsOpen(false);
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout error:", error);
+
+      toast.error("Something went wrong. Please try again.", {
+        id: toastId,
+      });
+    }
+  };
+
+  // User profile section
+  const UserProfile = ({ mobile = false }) => (
+    <div
+      className={`flex items-center ${mobile ? "flex-col items-start gap-4" : "gap-3"
+        }`}
+    >
+      <div className="flex items-center gap-2">
+        {user?.image ? (
+          <img
+            src={user.image}
+            alt={user.name || "User"}
+            className="h-10 w-10 rounded-full border-2 border-[#7F1D1D]/20 object-cover"
+          />
+        ) : (
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#7F1D1D] font-bold text-white">
+            {user?.name?.charAt(0)?.toUpperCase() || "U"}
+          </div>
+        )}
+
+        <span className="max-w-32 truncate text-sm font-semibold text-[#7F1D1D]">
+          Hello, {user?.name}
+        </span>
+      </div>
+
+      <div className={`flex items-center gap-2 ${mobile ? "w-full" : ""}`}>
+        <Link
+          href="/dashboard"
+          onClick={() => setIsOpen(false)}
+          className="rounded-lg border border-[#7F1D1D] px-4 py-2 text-sm font-semibold text-[#7F1D1D] transition hover:bg-[#7F1D1D] hover:text-white"
+        >
+          Dashboard
+        </Link>
+
+        <button
+          onClick={handleLogout}
+          className="rounded-lg bg-[#7F1D1D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
+        >
+          Logout
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <header
-      className={`fixed left-0 top-0 z-50 w-full transition-all duration-300 ${
-        showBackground
+      className={`fixed left-0 top-0 z-50 w-full transition-all duration-300 ${showBackground
           ? "border-b border-[#7F1D1D]/10 bg-[#F5F0E8] shadow-md"
           : "border-b border-transparent bg-transparent"
-      }`}
+        }`}
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 md:px-8">
-
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
           <div
-            className={`flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300 ${
-              showBackground ? "bg-white shadow-sm" : "bg-white/95"
-            }`}
+            className={`flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300 ${showBackground ? "bg-white shadow-sm" : "bg-white/95"
+              }`}
           >
             <Image
               src="/images/logo.png"
@@ -72,9 +151,8 @@ const Navbar = () => {
           </div>
 
           <span
-            className={`text-2xl font-bold transition-colors duration-300 ${
-              showBackground ? "text-[#7F1D1D]" : "text-white"
-            }`}
+            className={`text-2xl font-bold transition-colors duration-300 ${showBackground ? "text-[#7F1D1D]" : "text-white"
+              }`}
           >
             VitalBlood
           </span>
@@ -93,35 +171,41 @@ const Navbar = () => {
           ))}
         </div>
 
-        {/* Desktop Auth Buttons */}
+        {/* Desktop Authentication */}
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/login"
-            className={`rounded-lg border px-5 py-2 text-sm font-semibold transition-all duration-300 ${
-              showBackground
-                ? "border-[#7F1D1D] text-[#7F1D1D] hover:bg-[#7F1D1D] hover:text-white"
-                : "border-white text-white hover:bg-white hover:text-[#7F1D1D]"
-            }`}
-          >
-            Login
-          </Link>
+          {isPending ? (
+            <div className="h-10 w-24 animate-pulse rounded-lg bg-[#7F1D1D]/10" />
+          ) : user ? (
+            <UserProfile />
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className={`rounded-lg border px-5 py-2 text-sm font-semibold transition-all duration-300 ${showBackground
+                    ? "border-[#7F1D1D] text-[#7F1D1D] hover:bg-[#7F1D1D] hover:text-white"
+                    : "border-white text-white hover:bg-white hover:text-[#7F1D1D]"
+                  }`}
+              >
+                Login
+              </Link>
 
-          <Link
-            href="/register"
-            className="rounded-lg bg-[#DC2626] px-5 py-2 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#B91C1C]"
-          >
-            Register
-          </Link>
+              <Link
+                href="/register"
+                className="rounded-lg bg-[#DC2626] px-5 py-2 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#B91C1C]"
+              >
+                Register
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Menu Button */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className={`rounded-lg p-2 transition-colors duration-300 md:hidden ${
-            showBackground
+          className={`rounded-lg p-2 transition-colors duration-300 md:hidden ${showBackground
               ? "text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
               : "text-white hover:bg-white/10"
-          }`}
+            }`}
           aria-label="Toggle navigation menu"
           aria-expanded={isOpen}
         >
@@ -174,22 +258,30 @@ const Navbar = () => {
               </Link>
             ))}
 
-            <div className="flex gap-3 border-t border-[#7F1D1D]/10 pt-4">
-              <Link
-                href="/login"
-                onClick={() => setIsOpen(false)}
-                className="flex-1 rounded-lg border border-[#7F1D1D] py-2 text-center font-semibold text-[#7F1D1D] transition hover:bg-[#7F1D1D] hover:text-white"
-              >
-                Login
-              </Link>
+            <div className="border-t border-[#7F1D1D]/10 pt-4">
+              {isPending ? (
+                <div className="h-10 w-24 animate-pulse rounded-lg bg-[#7F1D1D]/10" />
+              ) : user ? (
+                <UserProfile mobile />
+              ) : (
+                <div className="flex gap-3">
+                  <Link
+                    href="/login"
+                    onClick={() => setIsOpen(false)}
+                    className="flex-1 rounded-lg border border-[#7F1D1D] py-2 text-center font-semibold text-[#7F1D1D] transition hover:bg-[#7F1D1D] hover:text-white"
+                  >
+                    Login
+                  </Link>
 
-              <Link
-                href="/register"
-                onClick={() => setIsOpen(false)}
-                className="flex-1 rounded-lg bg-[#7F1D1D] py-2 text-center font-semibold text-white transition hover:bg-[#DC2626]"
-              >
-                Register
-              </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setIsOpen(false)}
+                    className="flex-1 rounded-lg bg-[#7F1D1D] py-2 text-center font-semibold text-white transition hover:bg-[#DC2626]"
+                  >
+                    Register
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </div>
