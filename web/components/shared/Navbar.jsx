@@ -8,23 +8,21 @@ import { usePathname, useRouter } from "next/navigation";
 import { authClient, useSession } from "@/lib/auth-client";
 import { toast } from "sonner";
 
-const Navbar = () => {
+// Public Navbar Content
+const NavbarContent = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
   const pathname = usePathname();
   const router = useRouter();
 
-  // Get logged-in user session
   const { data: session, isPending } = useSession();
-
   const user = session?.user;
+
   const isAuthPage =
     pathname === "/register" || pathname === "/login";
 
-  const isDashboard = pathname.startsWith("/dashboard");
-
-  const showBackground = isScrolled || isAuthPage || isDashboard;
+  const showBackground = isScrolled || isAuthPage;
 
   // Handle scroll
   useEffect(() => {
@@ -55,7 +53,7 @@ const Navbar = () => {
     ? "text-[#7F1D1D] hover:text-[#DC2626]"
     : "text-white hover:text-[#FCA5A5]";
 
-  // Handle logout
+  // Logout
   const handleLogout = async () => {
     const toastId = toast.loading("Signing out...");
 
@@ -83,11 +81,12 @@ const Navbar = () => {
     }
   };
 
-  // User profile section
+  // User Profile
   const UserProfile = ({ mobile = false }) => (
     <div
-      className={`flex items-center ${mobile ? "flex-col items-start gap-4" : "gap-3"
-        }`}
+      className={`flex items-center ${
+        mobile ? "flex-col items-start gap-4" : "gap-3"
+      }`}
     >
       <div className="flex items-center gap-2">
         {user?.image ? (
@@ -128,17 +127,19 @@ const Navbar = () => {
 
   return (
     <header
-      className={`fixed left-0 top-0 z-50 w-full transition-all duration-300 ${showBackground
+      className={`fixed left-0 top-0 z-50 w-full transition-all duration-300 ${
+        showBackground
           ? "border-b border-[#7F1D1D]/10 bg-[#F5F0E8] shadow-md"
           : "border-b border-transparent bg-transparent"
-        }`}
+      }`}
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 md:px-8">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
           <div
-            className={`flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300 ${showBackground ? "bg-white shadow-sm" : "bg-white/95"
-              }`}
+            className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+              showBackground ? "bg-white shadow-sm" : "bg-white/95"
+            }`}
           >
             <Image
               src="/images/logo.png"
@@ -151,8 +152,9 @@ const Navbar = () => {
           </div>
 
           <span
-            className={`text-2xl font-bold transition-colors duration-300 ${showBackground ? "text-[#7F1D1D]" : "text-white"
-              }`}
+            className={`text-2xl font-bold ${
+              showBackground ? "text-[#7F1D1D]" : "text-white"
+            }`}
           >
             VitalBlood
           </span>
@@ -164,7 +166,7 @@ const Navbar = () => {
             <Link
               key={link.name}
               href={link.href}
-              className={`text-sm font-semibold transition-colors duration-300 ${linkColor}`}
+              className={`text-sm font-semibold transition-colors ${linkColor}`}
             >
               {link.name}
             </Link>
@@ -181,17 +183,18 @@ const Navbar = () => {
             <>
               <Link
                 href="/login"
-                className={`rounded-lg border px-5 py-2 text-sm font-semibold transition-all duration-300 ${showBackground
+                className={`rounded-lg border px-5 py-2 text-sm font-semibold transition ${
+                  showBackground
                     ? "border-[#7F1D1D] text-[#7F1D1D] hover:bg-[#7F1D1D] hover:text-white"
                     : "border-white text-white hover:bg-white hover:text-[#7F1D1D]"
-                  }`}
+                }`}
               >
                 Login
               </Link>
 
               <Link
                 href="/register"
-                className="rounded-lg bg-[#DC2626] px-5 py-2 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#B91C1C]"
+                className="rounded-lg bg-[#DC2626] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#B91C1C]"
               >
                 Register
               </Link>
@@ -202,10 +205,11 @@ const Navbar = () => {
         {/* Mobile Menu Button */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className={`rounded-lg p-2 transition-colors duration-300 md:hidden ${showBackground
+          className={`rounded-lg p-2 md:hidden ${
+            showBackground
               ? "text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
               : "text-white hover:bg-white/10"
-            }`}
+          }`}
           aria-label="Toggle navigation menu"
           aria-expanded={isOpen}
         >
@@ -288,6 +292,17 @@ const Navbar = () => {
       )}
     </header>
   );
+};
+
+// Main Navbar Wrapper
+const Navbar = () => {
+  const pathname = usePathname();
+
+  if (pathname.startsWith("/dashboard")) {
+    return null;
+  }
+
+  return <NavbarContent />;
 };
 
 export default Navbar;
