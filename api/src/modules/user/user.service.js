@@ -1,0 +1,41 @@
+import { ObjectId } from "mongodb";
+import { db } from "../../config/db.js";
+
+// Get user profile
+export const getUserProfile = async (userId) => {
+  const user = await db.collection("user").findOne(
+    { _id: new ObjectId(userId) },
+    {
+      projection: {
+        name: 1,
+        email: 1,
+        image: 1,
+        bloodGroup: 1,
+        district: 1,
+        upazila: 1,
+        role: 1,
+        status: 1,
+      },
+    }
+  );
+
+  return user;
+};
+// Update user profile
+export const updateUserProfile = async (userId, updateData) => {
+  const result = await db.collection("user").updateOne(
+    { _id: new ObjectId(userId) },
+    {
+      $set: {
+        name: updateData.name,
+        image: updateData.image,
+        bloodGroup: updateData.bloodGroup,
+        district: updateData.district,
+        upazila: updateData.upazila,
+        updatedAt: new Date(),
+      },
+    }
+  );
+
+  return result;
+};

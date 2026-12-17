@@ -6,8 +6,13 @@ import dotenv from "dotenv";
 import { connectDB } from "./config/db.js";
 import { auth } from "./lib/auth.js";
 import { toNodeHandler } from "better-auth/node";
+
 import uploadRoutes from "./routes/upload.routes.js";
-import { verifyAuth } from "./middlewares/auth.middleware.js";
+import authRoutes from "./modules/auth/auth.route.js";
+import {
+  verifyAuth,
+  verifyJWT,
+} from "./middleware/auth.middleware.js";
 
 // Environment variables
 dotenv.config();
@@ -22,27 +27,40 @@ app.use(
     credentials: true,
   })
 );
-app.use('/api/upload', uploadRoutes);
-
-// Better Auth handler
-app.all("/api/auth/{*any}", toNodeHandler(auth));
 
 // Body parser
 app.use(express.json());
+
+// Upload routes
+app.use("/api/upload", uploadRoutes);
+
+// JWT Auth routes
+app.use("/api/auth", authRoutes);
+
+// Better Auth handler
+app.all("/api/auth/{*any}", toNodeHandler(auth));
 
 // Test route
 app.get("/", (req, res) => {
   res.send("VitalBlood API is running!");
 });
 
-//protected test route
-app.get('/api/test', verifyAuth, (req,res) =>{
+// Protected test route
+app.get("/api/test", verifyAuth, (req, res) => {
   res.json({
     success: true,
     message: "Authentication successful!",
     user: req.user,
-  })
-})
+  });
+});
+// Protected JWT test route
+app.get("/api/jwt-test", verifyJWT, (req, res) => {
+  res.json({
+    success: true,
+    message: "JWT authentication successful!",
+    user: req.user,
+  });
+});
 
 // Server
 const PORT = process.env.PORT || 5000;

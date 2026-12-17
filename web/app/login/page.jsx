@@ -38,49 +38,65 @@ export default function LoginPage() {
   };
 
   // Handle login form submission
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError("");
 
-    if (!formData.email || !formData.password) {
-      setError("Please enter your email and password.");
-      toast.error("Please enter your email and password.");
+  if (!formData.email || !formData.password) {
+    setError("Please enter your email and password.");
+    toast.error("Please enter your email and password.");
+    return;
+  }
+
+  setLoading(true);
+
+  const toastId = toast.loading("Logging in...");
+
+  try {
+    // Better Auth Login
+    const { error } = await authClient.signIn.email({
+      email: formData.email,
+      password: formData.password,
+    });
+
+    if (error) {
+      setError(error.message);
+      toast.error(error.message, { id: toastId });
       return;
     }
 
-    setLoading(true);
+    // Generate JWT Token
+    const response = await fetch("http://localhost:5000/api/auth/token", {
+      method: "POST",
+      credentials: "include",
+    });
 
-    const toastId = toast.loading("Logging in...");
+    const data = await response.json();
 
-    try {
-      const { error } = await authClient.signIn.email({
-        email: formData.email,
-        password: formData.password,
-      });
-
-      if (error) {
-        setError(error.message);
-        toast.error(error.message, { id: toastId });
-        return;
-      }
-
-      toast.success("Login successful!", {
-        id: toastId,
-      });
-
-      window.location.href = "/dashboard";
-    } catch (error) {
-      console.error("Login error:", error);
-
-      setError("Something went wrong. Please try again.");
-
-      toast.error("Something went wrong. Please try again.", {
-        id: toastId,
-      });
-    } finally {
-      setLoading(false);
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to generate token.");
     }
-  };
+
+    // Store JWT Token
+    sessionStorage.setItem("accessToken", data.token);
+
+    toast.success("Login successful!", {
+      id: toastId,
+    });
+
+    window.location.href = "/dashboard";
+  } catch (error) {
+    console.error("Login error:", error);
+
+    setError(error.message || "Something went wrong. Please try again.");
+
+    toast.error(error.message || "Something went wrong. Please try again.", {
+      id: toastId,
+    });
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <main className="min-h-screen bg-[#F5F0E8] px-4 py-10 pt-28 sm:px-6">
