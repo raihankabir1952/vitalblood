@@ -84,20 +84,18 @@ const DonationRequestForm = ({ mode = "create", initialData = null }) => {
   const requesterName = user?.name || "";
   const requesterEmail = user?.email || "";
 
-  // Match district IDs as strings to avoid number/string mismatch
+  // Filter upazilas according to selected district
   const filteredUpazilas = useMemo(
     () => getUpazilasByDistrict(formData.recipientDistrict),
     [formData.recipientDistrict]
   );
 
-  // Find selected district name
   const selectedDistrictName =
     districts.find(
       (district) =>
         String(district.id) === String(formData.recipientDistrict)
     )?.name || "";
 
-  // Find selected upazila name
   const selectedUpazilaName =
     filteredUpazilas.find(
       (upazila) =>
@@ -119,6 +117,7 @@ const DonationRequestForm = ({ mode = "create", initialData = null }) => {
     }));
   };
 
+  // Form validation
   const validate = () => {
     const newErrors = {};
 
@@ -163,6 +162,7 @@ const DonationRequestForm = ({ mode = "create", initialData = null }) => {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Create or update donation request
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -170,11 +170,6 @@ const DonationRequestForm = ({ mode = "create", initialData = null }) => {
 
     if (!validate()) {
       toast.error("Please fix the highlighted fields.");
-      return;
-    }
-
-    if (isEdit) {
-      toast.error("Edit functionality is not available yet.");
       return;
     }
 
@@ -186,7 +181,7 @@ const DonationRequestForm = ({ mode = "create", initialData = null }) => {
       return;
     }
 
-    // Convert selected IDs into names before sending to API
+    // Convert selected IDs into names
     const selectedDistrict = districts.find(
       (district) =>
         String(district.id) === String(formData.recipientDistrict)
@@ -214,33 +209,41 @@ const DonationRequestForm = ({ mode = "create", initialData = null }) => {
       requestMessage: formData.requestMessage.trim(),
     };
 
+    const url = isEdit
+      ? `http://localhost:5000/api/donations/${initialData.id}`
+      : "http://localhost:5000/api/donations";
+
+    const method = isEdit ? "PUT" : "POST";
+
     try {
       setIsSubmitting(true);
 
-      const response = await fetch(
-        "http://localhost:5000/api/donations",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(donationData),
-        }
-      );
+      const response = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(donationData),
+      });
 
       const result = await response.json();
 
       if (!response.ok || !result.success) {
         throw new Error(
-          result.message || "Failed to create donation request."
+          result.message || "Failed to save donation request."
         );
       }
 
-      toast.success("Donation request created successfully.");
+      toast.success(
+        isEdit
+          ? "Donation request updated successfully."
+          : "Donation request created successfully."
+      );
+
       router.push("/dashboard/my-donation-requests");
     } catch (error) {
-      console.error("Create donation request error:", error);
+      console.error("Save donation request error:", error);
       toast.error(error.message || "Something went wrong.");
     } finally {
       setIsSubmitting(false);
@@ -265,7 +268,7 @@ const DonationRequestForm = ({ mode = "create", initialData = null }) => {
               Your account is blocked
             </p>
             <p className="mt-1 text-sm text-gray-600">
-              Blocked users cannot create donation requests.
+              Blocked users cannot create or edit donation requests.
               Please contact an administrator.
             </p>
           </div>
@@ -552,7 +555,7 @@ const DonationRequestForm = ({ mode = "create", initialData = null }) => {
               className="h-10 bg-[#7F1D1D] px-5 text-white hover:bg-[#DC2626]"
             >
               {isSubmitting ? (
-                "Submitting..."
+                "Please wait..."
               ) : isEdit ? (
                 <>
                   <Save className="h-4 w-4" />

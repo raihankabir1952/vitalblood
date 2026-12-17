@@ -122,11 +122,19 @@ const DonationRequestsTable = ({
     );
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteTarget) return;
-    onDelete?.(deleteTarget.id);
-    setDeleteTarget(null);
-    toast.success("Donation request deleted (demo only).");
+
+    try {
+      await onDelete?.(deleteTarget.id);
+
+      toast.success("Donation request deleted successfully.");
+      setDeleteTarget(null);
+    } catch (error) {
+      toast.error(
+        error.message || "Failed to delete donation request."
+      );
+    }
   };
 
   const iconLinkClass =
@@ -146,11 +154,10 @@ const DonationRequestsTable = ({
               key={status}
               type="button"
               onClick={() => handleFilterChange(status)}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
-                statusFilter === status
+              className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${statusFilter === status
                   ? "border-[#7F1D1D] bg-[#7F1D1D] text-white"
                   : "border-[#7F1D1D]/20 bg-white text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
-              }`}
+                }`}
             >
               {status === "ALL" ? "All" : STATUS_LABELS[status]}
             </button>

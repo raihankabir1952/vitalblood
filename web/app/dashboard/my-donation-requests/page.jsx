@@ -94,8 +94,34 @@ const MyDonationRequestsPage = () => {
     );
   };
 
-  const handleDelete = (id) => {
-    setRequests((prev) => prev.filter((request) => request.id !== id));
+  const handleDelete = async (id) => {
+    const token = sessionStorage.getItem("accessToken");
+
+    if (!token) {
+      throw new Error("Please login again.");
+    }
+
+    const response = await fetch(
+      `http://localhost:5000/api/donations/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "Failed to delete donation request."
+      );
+    }
+
+    setRequests((prev) =>
+      prev.filter((request) => request.id !== id)
+    );
   };
 
   return (
