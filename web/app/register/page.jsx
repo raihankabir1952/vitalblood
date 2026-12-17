@@ -144,6 +144,41 @@ export default function RegisterPage() {
     const toastId = toast.loading("Creating your account...");
 
     try {
+      let imageUrl;
+
+      // Upload avatar if selected
+      if (avatar) {
+        toast.loading("Uploading profile image...", {
+          id: toastId,
+        });
+
+        const uploadData = new FormData();
+        uploadData.append("image", avatar);
+
+        const uploadResponse = await fetch(
+          "http://localhost:5000/api/upload/image",
+          {
+            method: "POST",
+            body: uploadData,
+          }
+        );
+
+        const uploadResult = await uploadResponse.json();
+
+        if (!uploadResponse.ok || !uploadResult.success) {
+          throw new Error(
+            uploadResult.message || "Image upload failed."
+          );
+        }
+
+        imageUrl = uploadResult.imageUrl;
+      }
+
+      // Create user account
+      toast.loading("Creating your account...", {
+        id: toastId,
+      });
+
       const { error } = await authClient.signUp.email({
         name: formData.name,
         email: formData.email,
@@ -151,6 +186,7 @@ export default function RegisterPage() {
         bloodGroup: formData.bloodGroup,
         district: selectedDistrict.name,
         upazila: selectedUpazila.name,
+        ...(imageUrl && { image: imageUrl }),
       });
 
       if (error) {
@@ -165,7 +201,8 @@ export default function RegisterPage() {
       window.location.href = "/login";
     } catch (error) {
       console.error("Registration error:", error);
-      toast.error("Something went wrong. Please try again.", {
+
+      toast.error(error.message || "Something went wrong. Please try again.", {
         id: toastId,
       });
     } finally {
