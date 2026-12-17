@@ -1,5 +1,5 @@
 
-import { createDonation, getMyDonations,deleteMyDonation } from "./donation.service.js";
+import { createDonation, getMyDonations,deleteMyDonation,getDonationById,updateMyDonation } from "./donation.service.js";
 
 
 const VALID_BLOOD_GROUPS = [
@@ -197,6 +197,164 @@ export const deleteDonationRequest = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to delete donation request.",
+    });
+  }
+};
+// Get single donation request
+export const getDonationRequestById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request ID.",
+      });
+    }
+
+    const request = await getDonationById(id, req.user.id);
+
+    if (!request) {
+      return res.status(404).json({
+        success: false,
+        message: "Donation request not found.",
+      });
+    }
+
+    const { _id, ...requestData } = request;
+
+    return res.status(200).json({
+      success: true,
+      request: {
+        ...requestData,
+        id: _id.toString(),
+      },
+    });
+  } catch (error) {
+    console.error("Get donation request error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch donation request.",
+    });
+  }
+};
+// Update donor's own donation request
+export const updateDonationRequest = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request ID.",
+      });
+    }
+
+    const {
+      recipientName,
+      recipientDistrict,
+      recipientUpazila,
+      hospitalName,
+      fullAddress,
+      bloodGroup,
+      donationDate,
+      donationTime,
+      requestMessage,
+    } = req.body;
+
+    const donationData = {
+      recipientName: recipientName?.trim(),
+      recipientDistrict: recipientDistrict?.trim(),
+      recipientUpazila: recipientUpazila?.trim(),
+      hospitalName: hospitalName?.trim(),
+      fullAddress: fullAddress?.trim(),
+      bloodGroup,
+      donationDate,
+      donationTime,
+      requestMessage: requestMessage?.trim(),
+    };
+
+    // Required field validation
+    const hasEmptyField = Object.values(donationData).some(
+      (value) => !value
+    );
+
+    if (hasEmptyField) {
+      return res.status(400).json({
+        success: false,
+        message: "All donation request fields are required.",
+      });
+    }
+
+    // Blood group validation
+    if (!VALID_BLOOD_GROUPS.includes(bloodGroup)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid blood group.",
+      });
+    }
+
+    // Donation date validation
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+    const parsedDate = new Date(`${donationDate}T00:00:00.000Z`);
+
+    if (
+      !dateRegex.test(donationDate) ||
+      Number.isNaN(parsedDate.getTime()) ||
+      parsedDate.toISOString().slice(0, 10) !== donationDate
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation date.",
+      });
+    }
+
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Dhaka",
+    }).format(new Date());
+
+    if (donationDate < today) {
+      return res.status(400).json({
+        success: false,
+        message: "Donation date cannot be in the past.",
+      });
+    }
+
+    // Donation time validation
+    if (
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(donationTime)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation time.",
+      });
+    }
+
+    const result = await updateMyDonation(
+      id,
+      req.user.id,
+      donationData
+    );
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Donation request not found or you are not allowed to update it.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Donation request updated successfully.",
+    });
+  } catch (error) {
+    console.error("Update donation request error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update donation request.",
     });
   }
 };

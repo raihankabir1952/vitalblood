@@ -6,7 +6,7 @@ import {
   allowRoles,
 } from "../../middleware/auth.middleware.js";
 
-import { createDonationRequest, getMyDonationRequests, deleteDonationRequest } from "./donation.controller.js";
+import { createDonationRequest, getMyDonationRequests, deleteDonationRequest, getDonationRequestById, updateDonationRequest } from "./donation.controller.js";
 
 const router = express.Router();
 
@@ -25,6 +25,21 @@ router.delete(
   verifyJWT,
   allowRoles("DONOR"),
   deleteDonationRequest
+);
+// Get single donation request
+router.get(
+  "/:id",
+  verifyJWT,
+  allowRoles("DONOR"),
+  getDonationRequestById
+);
+
+// Update donation request
+router.put(
+  "/:id",
+  verifyJWT,
+  allowRoles("DONOR"),
+  updateDonationRequest
 );
 
 export default router;

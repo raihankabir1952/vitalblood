@@ -32,3 +32,34 @@ export const deleteMyDonation = async (requestId, requesterId) => {
 
   return result;
 };
+// Get single donation request
+export const getDonationById = async (requestId, requesterId) => {
+  const request = await db.collection("donationRequests").findOne({
+    _id: new ObjectId(requestId),
+    requesterId,
+  });
+
+  return request;
+};
+
+// Update donor's own donation request
+export const updateMyDonation = async (
+  requestId,
+  requesterId,
+  donationData
+) => {
+  const result = await db.collection("donationRequests").updateOne(
+    {
+      _id: new ObjectId(requestId),
+      requesterId,
+    },
+    {
+      $set: {
+        ...donationData,
+        updatedAt: new Date(),
+      },
+    }
+  );
+
+  return result;
+};
