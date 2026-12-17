@@ -23,17 +23,23 @@ export const getUserProfile = async (userId) => {
 };
 // Update user profile
 export const updateUserProfile = async (userId, updateData) => {
+  const updateFields = {
+    name: updateData.name,
+    bloodGroup: updateData.bloodGroup,
+    district: updateData.district,
+    upazila: updateData.upazila,
+    updatedAt: new Date(),
+  };
+
+  // Update image only when a new image is provided
+  if (updateData.image) {
+    updateFields.image = updateData.image;
+  }
+
   const result = await db.collection("user").updateOne(
     { _id: new ObjectId(userId) },
     {
-      $set: {
-        name: updateData.name,
-        image: updateData.image,
-        bloodGroup: updateData.bloodGroup,
-        district: updateData.district,
-        upazila: updateData.upazila,
-        updatedAt: new Date(),
-      },
+      $set: updateFields,
     }
   );
 

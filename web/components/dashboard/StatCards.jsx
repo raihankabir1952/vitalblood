@@ -3,9 +3,9 @@ import { Users, Wallet, HeartHandshake } from "lucide-react";
 // Static placeholder numbers for now. API integration will come later.
 const stats = [
   {
-    title: "Total Users (Donors)",
+    title: "Total Users",
     value: "1,248",
-    description: "Registered donors on the platform",
+    description: "Registered users on the platform",
     icon: Users,
     iconBox: "bg-[#7F1D1D]/10 text-[#7F1D1D]",
   },

@@ -9,6 +9,8 @@ import { toNodeHandler } from "better-auth/node";
 
 import uploadRoutes from "./routes/upload.routes.js";
 import authRoutes from "./modules/auth/auth.route.js";
+import userRoutes from "./modules/user/user.route.js";
+
 import {
   verifyAuth,
   verifyJWT,
@@ -21,9 +23,23 @@ dotenv.config();
 const app = express();
 
 // CORS middleware
+const allowedOrigins = (
+  process.env.FRONTEND_URL || "http://localhost:3000"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error(`Origin not allowed by CORS: ${origin}`));
+    },
     credentials: true,
   })
 );
@@ -34,8 +50,11 @@ app.use(express.json());
 // Upload routes
 app.use("/api/upload", uploadRoutes);
 
-// JWT Auth routes
+// Auth routes
 app.use("/api/auth", authRoutes);
+
+// User routes
+app.use("/api/users", userRoutes);
 
 // Better Auth handler
 app.all("/api/auth/{*any}", toNodeHandler(auth));
@@ -53,6 +72,7 @@ app.get("/api/test", verifyAuth, (req, res) => {
     user: req.user,
   });
 });
+
 // Protected JWT test route
 app.get("/api/jwt-test", verifyJWT, (req, res) => {
   res.json({

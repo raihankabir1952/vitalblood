@@ -1,6 +1,7 @@
+
 import express from "express";
 
-import { verifyAuth } from "../../middleware/auth.middleware.js";
+import { verifyJWT } from "../../middleware/auth.middleware.js";
 
 import {
   getProfile,
@@ -10,9 +11,9 @@ import {
 const router = express.Router();
 
 // Get user profile
-router.get("/profile", verifyAuth, getProfile);
+router.get("/profile", verifyJWT, getProfile);
 
 // Update user profile
-router.patch("/profile", verifyAuth, updateProfile);
+router.patch("/profile", verifyJWT, updateProfile);
 
 export default router;

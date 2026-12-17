@@ -1,7 +1,19 @@
+
 import {
   getUserProfile,
   updateUserProfile,
 } from "./user.service.js";
+
+const VALID_BLOOD_GROUPS = [
+  "A+",
+  "A-",
+  "B+",
+  "B-",
+  "AB+",
+  "AB-",
+  "O+",
+  "O-",
+];
 
 // Get user profile
 export const getProfile = async (req, res) => {
@@ -29,13 +41,52 @@ export const getProfile = async (req, res) => {
     });
   }
 };
+
 // Update user profile
 export const updateProfile = async (req, res) => {
   try {
-    const result = await updateUserProfile(
-      req.user.id,
-      req.body
-    );
+    const { name, image, bloodGroup, district, upazila } = req.body;
+
+    // Validate required fields
+    if (
+      !name?.trim() ||
+      !bloodGroup ||
+      !district?.trim() ||
+      !upazila?.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, blood group, district and upazila are required.",
+      });
+    }
+
+    // Validate blood group
+    if (!VALID_BLOOD_GROUPS.includes(bloodGroup)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid blood group.",
+      });
+    }
+
+    // Validate image URL if provided
+    if (image) {
+      try {
+        new URL(image);
+      } catch {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid image URL.",
+        });
+      }
+    }
+
+    const result = await updateUserProfile(req.user.id, {
+      name: name.trim(),
+      image: image || "",
+      bloodGroup,
+      district: district.trim(),
+      upazila: upazila.trim(),
+    });
 
     if (result.matchedCount === 0) {
       return res.status(404).json({
