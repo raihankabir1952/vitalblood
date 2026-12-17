@@ -10,6 +10,7 @@ import { toNodeHandler } from "better-auth/node";
 import uploadRoutes from "./routes/upload.routes.js";
 import authRoutes from "./modules/auth/auth.route.js";
 import userRoutes from "./modules/user/user.route.js";
+import donationRoutes from "./modules/donation/donation.route.js";
 
 import {
   verifyAuth,
@@ -82,6 +83,8 @@ app.get("/api/jwt-test", verifyJWT, (req, res) => {
   });
 });
 
+// Donation routes
+app.use("/api/donations", donationRoutes);
 // Server
 const PORT = process.env.PORT || 5000;
 
