@@ -1,5 +1,6 @@
 
-import { createDonation } from "./donation.service.js";
+import { createDonation, getMyDonations } from "./donation.service.js";
+
 
 const VALID_BLOOD_GROUPS = [
   "A+",
@@ -139,6 +140,29 @@ export const createDonationRequest = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to create donation request.",
+    });
+  }
+};
+// Get logged-in donor's donation requests
+export const getMyDonationRequests = async (req, res) => {
+  try {
+    const requests = await getMyDonations(req.user.id);
+
+    const formattedRequests = requests.map(({ _id, ...request }) => ({
+      ...request,
+      id: _id.toString(),
+    }));
+
+    return res.status(200).json({
+      success: true,
+      requests: formattedRequests,
+    });
+  } catch (error) {
+    console.error("Get my donation requests error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch donation requests.",
     });
   }
 };
