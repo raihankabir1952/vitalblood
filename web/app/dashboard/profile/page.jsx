@@ -11,26 +11,38 @@ import {
   Pencil,
   X,
   Save,
+  Camera,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useSession } from "@/lib/auth-client";
 import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
-import { RoleBadge, UserStatusBadge } from "@/components/dashboard/StatusBadge";
+import {
+  RoleBadge,
+  UserStatusBadge,
+} from "@/components/dashboard/StatusBadge";
+
 import {
   districts,
   getUpazilasByDistrict,
 } from "@/lib/location";
+
 import { BLOOD_GROUPS } from "@/lib/donation-constants";
+
+const API_URL = "http://localhost:5000";
 
 const ProfilePage = () => {
   const { data: session, isPending } = useSession();
-  const user = session?.user;
 
   const [profile, setProfile] = useState(null);
-  const [editing, setEditing] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+
+  const [selectedDistrictId, setSelectedDistrictId] = useState("");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -39,25 +51,23 @@ const ProfilePage = () => {
     upazila: "",
   });
 
-  // Fetch profile from backend
+  // Fetch user profile
   useEffect(() => {
+    if (isPending) return;
+
     const fetchProfile = async () => {
       try {
         const token = sessionStorage.getItem("accessToken");
 
         if (!token) {
-          toast.error("Please login again.");
-          return;
+          throw new Error("Authentication token not found. Please login again.");
         }
 
-        const response = await fetch(
-          "http://localhost:5000/api/users/profile",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await fetch(`${API_URL}/api/users/profile`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         const data = await response.json();
 
@@ -69,23 +79,32 @@ const ProfilePage = () => {
       } catch (error) {
         toast.error(error.message || "Failed to load profile.");
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
 
     fetchProfile();
-  }, []);
+  }, [isPending]);
 
   // Start editing
   const handleEdit = () => {
+    if (!profile) return;
+
+    const district = districts.find(
+      (item) => item.name === profile.district
+    );
+
     setFormData({
-      name: profile?.name || "",
-      bloodGroup: profile?.bloodGroup || "",
-      district: profile?.district || "",
-      upazila: profile?.upazila || "",
+      name: profile.name || "",
+      bloodGroup: profile.bloodGroup || "",
+      district: profile.district || "",
+      upazila: profile.upazila || "",
     });
 
-    setEditing(true);
+    setSelectedDistrictId(district?.id || "");
+    setSelectedImage(null);
+    setImagePreview("");
+    setIsEditing(true);
   };
 
   // Handle input changes
@@ -95,40 +114,122 @@ const ProfilePage = () => {
     setFormData((prev) => ({
       ...prev,
       [name]: value,
-      ...(name === "district" ? { upazila: "" } : {}),
     }));
+  };
+
+  // Handle district change
+  const handleDistrictChange = (e) => {
+    const districtId = e.target.value;
+
+    const district = districts.find(
+      (item) => item.id === districtId
+    );
+
+    setSelectedDistrictId(districtId);
+
+    setFormData((prev) => ({
+      ...prev,
+      district: district?.name || "",
+      upazila: "",
+    }));
+  };
+
+  // Handle image selection
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select a valid image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Image size must be less than 2MB.");
+      e.target.value = "";
+      return;
+    }
+
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview);
+    }
+
+    setSelectedImage(file);
+    setImagePreview(URL.createObjectURL(file));
   };
 
   // Cancel editing
   const handleCancel = () => {
-    setEditing(false);
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview);
+    }
+
+    setSelectedImage(null);
+    setImagePreview("");
+    setSelectedDistrictId("");
+    setIsEditing(false);
   };
 
-  // Save profile changes
+  // Save profile
   const handleSave = async (e) => {
     e.preventDefault();
 
+    if (!formData.name.trim()) {
+      toast.error("Name is required.");
+      return;
+    }
+
     if (
-      !formData.name.trim() ||
       !formData.bloodGroup ||
       !formData.district ||
       !formData.upazila
     ) {
-      toast.error("Please fill in all required fields.");
+      toast.error("Please complete all required fields.");
       return;
     }
 
-    setSaving(true);
+    const token = sessionStorage.getItem("accessToken");
+
+    if (!token) {
+      toast.error("Please login again.");
+      return;
+    }
+
+    setIsSaving(true);
 
     try {
-      const token = sessionStorage.getItem("accessToken");
+      let imageUrl = profile.image || "";
 
-      if (!token) {
-        throw new Error("Please login again.");
+      // Upload image to ImgBB
+      if (selectedImage) {
+        const uploadFormData = new FormData();
+
+        uploadFormData.append("image", selectedImage);
+
+        const uploadResponse = await fetch(
+          `${API_URL}/api/upload/image`,
+          {
+            method: "POST",
+            body: uploadFormData,
+          }
+        );
+
+        const uploadData = await uploadResponse.json();
+
+        if (!uploadResponse.ok) {
+          throw new Error(
+            uploadData.message || "Image upload failed."
+          );
+        }
+
+        imageUrl = uploadData.imageUrl;
       }
 
+      // Update profile
       const response = await fetch(
-        "http://localhost:5000/api/users/profile",
+        `${API_URL}/api/users/profile`,
         {
           method: "PATCH",
           headers: {
@@ -140,6 +241,7 @@ const ProfilePage = () => {
             bloodGroup: formData.bloodGroup,
             district: formData.district,
             upazila: formData.upazila,
+            image: imageUrl,
           }),
         }
       );
@@ -147,43 +249,57 @@ const ProfilePage = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to update profile.");
+        throw new Error(
+          data.message || "Failed to update profile."
+        );
       }
 
+      // Update local profile
       setProfile((prev) => ({
         ...prev,
         ...formData,
         name: formData.name.trim(),
+        image: imageUrl,
       }));
 
-      setEditing(false);
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
+
+      setSelectedImage(null);
+      setImagePreview("");
+      setIsEditing(false);
+
       toast.success("Profile updated successfully!");
     } catch (error) {
+      console.error("Profile update error:", error);
       toast.error(error.message || "Failed to update profile.");
     } finally {
-      setSaving(false);
+      setIsSaving(false);
     }
   };
 
-  if (isPending || loading) {
-    return <p className="p-6 text-gray-500">Loading profile...</p>;
-  }
-
-  if (!profile) {
+  if (isPending || isLoading) {
     return (
-      <p className="p-6 text-red-600">
-        Unable to load profile. Please login again.
+      <p className="p-6 text-gray-500">
+        Loading profile...
       </p>
     );
   }
 
-  const selectedDistrict = districts.find(
-    (district) => district.name === formData.district
-  );
+  if (!profile) {
+    return (
+      <div className="p-6 text-center text-gray-500">
+        Unable to load profile. Please login again.
+      </div>
+    );
+  }
 
   const availableUpazilas = getUpazilasByDistrict(
-    selectedDistrict?.id
+    selectedDistrictId
   );
+
+  const currentImage = imagePreview || profile.image;
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -196,9 +312,10 @@ const ProfilePage = () => {
 
         {/* Profile Header */}
         <div className="flex flex-col gap-4 border-b border-[#7F1D1D]/10 pb-6 sm:flex-row sm:items-center">
-          {profile.image ? (
+
+          {currentImage ? (
             <img
-              src={profile.image}
+              src={currentImage}
               alt={profile.name || "User"}
               className="h-20 w-20 rounded-full border-2 border-[#7F1D1D]/20 object-cover"
             />
@@ -219,10 +336,10 @@ const ProfilePage = () => {
             </div>
           </div>
 
-          {!editing && (
+          {!isEditing && (
             <button
               onClick={handleEdit}
-              className="flex items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
+              className="flex items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#641717]"
             >
               <Pencil size={16} />
               Edit Profile
@@ -231,12 +348,44 @@ const ProfilePage = () => {
         </div>
 
         {/* Edit Form */}
-        {editing ? (
+        {isEditing ? (
           <form onSubmit={handleSave} className="mt-6 space-y-5">
+
+            {/* Profile Picture */}
+            <div>
+              <label className="mb-2 block text-sm font-medium text-[#252525]">
+                Profile Picture
+              </label>
+
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                {currentImage ? (
+                  <img
+                    src={currentImage}
+                    alt="Profile preview"
+                    className="h-16 w-16 rounded-full border object-cover"
+                  />
+                ) : (
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#7F1D1D]/10 text-[#7F1D1D]">
+                    <Camera size={24} />
+                  </div>
+                )}
+
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="w-full rounded-lg border border-gray-200 p-3 text-sm"
+                />
+              </div>
+
+              <p className="mt-1 text-xs text-gray-500">
+                Select an image. Maximum size: 2MB.
+              </p>
+            </div>
 
             {/* Name */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label className="mb-2 block text-sm font-medium text-[#252525]">
                 Full Name
               </label>
 
@@ -252,21 +401,21 @@ const ProfilePage = () => {
 
             {/* Email */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Email Address
+              <label className="mb-2 block text-sm font-medium text-[#252525]">
+                Email
               </label>
 
               <input
                 type="email"
                 value={profile.email || ""}
-                disabled
+                readOnly
                 className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-500"
               />
             </div>
 
             {/* Blood Group */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label className="mb-2 block text-sm font-medium text-[#252525]">
                 Blood Group
               </label>
 
@@ -289,21 +438,23 @@ const ProfilePage = () => {
 
             {/* District */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label className="mb-2 block text-sm font-medium text-[#252525]">
                 District
               </label>
 
               <select
-                name="district"
-                value={formData.district}
-                onChange={handleChange}
+                value={selectedDistrictId}
+                onChange={handleDistrictChange}
                 required
                 className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#7F1D1D]"
               >
                 <option value="">Select District</option>
 
                 {districts.map((district) => (
-                  <option key={district.id} value={district.name}>
+                  <option
+                    key={district.id}
+                    value={district.id}
+                  >
                     {district.name}
                   </option>
                 ))}
@@ -312,7 +463,7 @@ const ProfilePage = () => {
 
             {/* Upazila */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label className="mb-2 block text-sm font-medium text-[#252525]">
                 Upazila
               </label>
 
@@ -321,13 +472,16 @@ const ProfilePage = () => {
                 value={formData.upazila}
                 onChange={handleChange}
                 required
-                disabled={!formData.district}
+                disabled={!selectedDistrictId}
                 className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#7F1D1D] disabled:cursor-not-allowed disabled:bg-gray-100"
               >
                 <option value="">Select Upazila</option>
 
                 {availableUpazilas.map((upazila) => (
-                  <option key={upazila.id} value={upazila.name}>
+                  <option
+                    key={upazila.id}
+                    value={upazila.name}
+                  >
                     {upazila.name}
                   </option>
                 ))}
@@ -336,39 +490,40 @@ const ProfilePage = () => {
 
             {/* Role */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label className="mb-2 block text-sm font-medium text-[#252525]">
                 Account Role
               </label>
 
               <input
                 type="text"
                 value={profile.role || "DONOR"}
-                disabled
+                readOnly
                 className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-500"
               />
             </div>
 
             {/* Status */}
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label className="mb-2 block text-sm font-medium text-[#252525]">
                 Account Status
               </label>
 
               <input
                 type="text"
-                value={profile.status || ""}
-                disabled
+                value={profile.status || "ACTIVE"}
+                readOnly
                 className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-4 py-3 text-sm text-gray-500"
               />
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-5">
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:justify-end">
+
               <button
                 type="button"
                 onClick={handleCancel}
-                disabled={saving}
-                className="flex items-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 disabled:opacity-50"
+                disabled={isSaving}
+                className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 disabled:opacity-50"
               >
                 <X size={16} />
                 Cancel
@@ -376,12 +531,13 @@ const ProfilePage = () => {
 
               <button
                 type="submit"
-                disabled={saving}
-                className="flex items-center gap-2 rounded-lg bg-[#7F1D1D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#DC2626] disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={isSaving}
+                className="flex items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#641717] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Save size={16} />
-                {saving ? "Saving..." : "Save Changes"}
+                {isSaving ? "Saving..." : "Save Changes"}
               </button>
+
             </div>
           </form>
         ) : (
@@ -392,7 +548,9 @@ const ProfilePage = () => {
             <div className="flex items-start gap-3 rounded-xl bg-[#F5F0E8] p-4">
               <UserRound className="mt-0.5 h-5 w-5 text-[#7F1D1D]" />
               <div className="min-w-0">
-                <p className="text-xs font-medium text-gray-500">Full Name</p>
+                <p className="text-xs font-medium text-gray-500">
+                  Full Name
+                </p>
                 <p className="mt-1 break-words text-sm font-semibold text-[#252525]">
                   {profile.name || "—"}
                 </p>
@@ -402,7 +560,9 @@ const ProfilePage = () => {
             <div className="flex items-start gap-3 rounded-xl bg-[#F5F0E8] p-4">
               <Mail className="mt-0.5 h-5 w-5 text-[#7F1D1D]" />
               <div className="min-w-0">
-                <p className="text-xs font-medium text-gray-500">Email</p>
+                <p className="text-xs font-medium text-gray-500">
+                  Email
+                </p>
                 <p className="mt-1 break-words text-sm font-semibold text-[#252525]">
                   {profile.email || "—"}
                 </p>
@@ -412,7 +572,9 @@ const ProfilePage = () => {
             <div className="flex items-start gap-3 rounded-xl bg-[#F5F0E8] p-4">
               <Droplet className="mt-0.5 h-5 w-5 text-[#DC2626]" />
               <div className="min-w-0">
-                <p className="text-xs font-medium text-gray-500">Blood Group</p>
+                <p className="text-xs font-medium text-gray-500">
+                  Blood Group
+                </p>
                 <p className="mt-1 text-sm font-semibold text-[#252525]">
                   {profile.bloodGroup || "Not Available"}
                 </p>
@@ -422,31 +584,27 @@ const ProfilePage = () => {
             <div className="flex items-start gap-3 rounded-xl bg-[#F5F0E8] p-4">
               <MapPin className="mt-0.5 h-5 w-5 text-[#7F1D1D]" />
               <div className="min-w-0">
-                <p className="text-xs font-medium text-gray-500">Location</p>
+                <p className="text-xs font-medium text-gray-500">
+                  Location
+                </p>
                 <p className="mt-1 text-sm font-semibold text-[#252525]">
-                  {[profile.upazila, profile.district]
-                    .filter(Boolean)
-                    .join(", ") || "—"}
+                  {profile.district || profile.upazila
+                    ? [profile.upazila, profile.district]
+                        .filter(Boolean)
+                        .join(", ")
+                    : "—"}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 rounded-xl bg-[#F5F0E8] p-4">
+            <div className="flex items-start gap-3 rounded-xl bg-[#F5F0E8] p-4 sm:col-span-2">
               <ShieldCheck className="mt-0.5 h-5 w-5 text-[#7F1D1D]" />
               <div className="min-w-0">
-                <p className="text-xs font-medium text-gray-500">Account Role</p>
+                <p className="text-xs font-medium text-gray-500">
+                  Account Role
+                </p>
                 <p className="mt-1 text-sm font-semibold text-[#252525]">
                   {profile.role || "DONOR"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 rounded-xl bg-[#F5F0E8] p-4">
-              <ShieldCheck className="mt-0.5 h-5 w-5 text-[#7F1D1D]" />
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-gray-500">Account Status</p>
-                <p className="mt-1 text-sm font-semibold text-[#252525]">
-                  {profile.status || "—"}
                 </p>
               </div>
             </div>
