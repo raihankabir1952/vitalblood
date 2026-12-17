@@ -1,15 +1,16 @@
 import { db } from "../../config/db.js";
+import { ObjectId } from "mongodb";
 
 // Create donation request
 export const createDonation = async (donationData) => {
-    const result = await db.collection("donationRequests").insertOne({
-        ...donationData,
-        status: "PENDING",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-    });
+  const result = await db.collection("donationRequests").insertOne({
+    ...donationData,
+    status: "PENDING",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
 
-    return result;
+  return result;
 };
 // Get logged-in donor's donation requests
 export const getMyDonations = async (requesterId) => {
@@ -20,4 +21,14 @@ export const getMyDonations = async (requesterId) => {
     .toArray();
 
   return requests;
+};
+
+//Delete donor's own donation request
+export const deleteMyDonation = async (requestId, requesterId) => {
+  const result = await db.collection("donationRequests").deleteOne({
+    _id: new ObjectId(requestId),
+    requesterId,
+  });
+
+  return result;
 };

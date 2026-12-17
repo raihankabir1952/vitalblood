@@ -1,5 +1,5 @@
 
-import { createDonation, getMyDonations } from "./donation.service.js";
+import { createDonation, getMyDonations,deleteMyDonation } from "./donation.service.js";
 
 
 const VALID_BLOOD_GROUPS = [
@@ -163,6 +163,40 @@ export const getMyDonationRequests = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to fetch donation requests.",
+    });
+  }
+};
+// Delete donor's own donation request
+export const deleteDonationRequest = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request ID.",
+      });
+    }
+
+    const result = await deleteMyDonation(id, req.user.id);
+
+    if (result.deletedCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Donation request not found or you are not allowed to delete it.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Donation request deleted successfully.",
+    });
+  } catch (error) {
+    console.error("Delete donation request error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete donation request.",
     });
   }
 };
