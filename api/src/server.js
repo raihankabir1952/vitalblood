@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import { connectDB } from "./config/db.js";
 import { auth } from "./lib/auth.js";
 import { toNodeHandler } from "better-auth/node";
+import uploadRoutes from "./routes/upload.routes.js";
 
 // Environment variables
 dotenv.config();
@@ -20,6 +21,7 @@ app.use(
     credentials: true,
   })
 );
+app.use('/api/upload', uploadRoutes);
 
 // Better Auth handler
 app.all("/api/auth/{*any}", toNodeHandler(auth));
