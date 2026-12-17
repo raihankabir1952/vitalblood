@@ -54,16 +54,43 @@ export const createDonationRequest = async (req, res) => {
     }
 
     // Validate donation date
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
-    const selectedDate = new Date(`${donationDate}T00:00:00`);
+    const [year, month, day] = donationDate.split("-").map(Number);
 
-    if (
-      Number.isNaN(selectedDate.getTime()) ||
-      selectedDate.toISOString().slice(0, 10) !== donationDate ||
-      selectedDate < today
-    ) {
+    const selectedDate = new Date(
+      Date.UTC(year, month - 1, day)
+    );
+
+    const isValidDate =
+      datePattern.test(donationDate) &&
+      selectedDate.getUTCFullYear() === year &&
+      selectedDate.getUTCMonth() === month - 1 &&
+      selectedDate.getUTCDate() === day;
+
+    // Get today's date in Bangladesh timezone
+    const dateParts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Dhaka",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date());
+
+    const todayYear = dateParts.find(
+      (part) => part.type === "year"
+    ).value;
+
+    const todayMonth = dateParts.find(
+      (part) => part.type === "month"
+    ).value;
+
+    const todayDay = dateParts.find(
+      (part) => part.type === "day"
+    ).value;
+
+    const today = `${todayYear}-${todayMonth}-${todayDay}`;
+
+    if (!isValidDate || donationDate < today) {
       return res.status(400).json({
         success: false,
         message: "Donation date must be today or a future date.",
@@ -71,7 +98,9 @@ export const createDonationRequest = async (req, res) => {
     }
 
     // Validate donation time
-    const validTime = /^([01]\d|2[0-3]):([0-5]\d)$/.test(donationTime);
+    const validTime = /^([01]\d|2[0-3]):([0-5]\d)$/.test(
+      donationTime
+    );
 
     if (!validTime) {
       return res.status(400).json({

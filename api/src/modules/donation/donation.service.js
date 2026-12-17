@@ -11,3 +11,13 @@ export const createDonation = async (donationData) => {
 
     return result;
 };
+// Get logged-in donor's donation requests
+export const getMyDonations = async (requesterId) => {
+  const requests = await db
+    .collection("donationRequests")
+    .find({ requesterId })
+    .sort({ createdAt: -1 })
+    .toArray();
+
+  return requests;
+};
