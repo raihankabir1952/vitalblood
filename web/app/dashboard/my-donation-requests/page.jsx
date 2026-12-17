@@ -1,33 +1,75 @@
+
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { toast } from "sonner";
 
 import { useSession } from "@/lib/auth-client";
 import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import DonationRequestsTable from "@/components/dashboard/DonationRequestsTable";
 import RoleGuardMessage from "@/components/dashboard/RoleGuardMessage";
-import { mockDonationRequests } from "@/data/mock-donation-requests";
 
 const MyDonationRequestsPage = () => {
   const { data: session, isPending } = useSession();
-  const role = (session?.user?.role || "DONOR").toUpperCase();
 
-  // Temporary local state for UI demonstration only
-  const [requests, setRequests] = useState(mockDonationRequests);
+  const [requests, setRequests] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const handleStatusChange = (id, newStatus) => {
-    setRequests((prev) =>
-      prev.map((request) =>
-        request.id === id ? { ...request, status: newStatus } : request
-      )
-    );
-  };
+  const role = (session?.user?.role || "").toUpperCase();
 
-  const handleDelete = (id) => {
-    setRequests((prev) => prev.filter((request) => request.id !== id));
-  };
+  // Fetch logged-in donor's donation requests
+  useEffect(() => {
+    if (isPending) return;
+
+    if (!session?.user || role !== "DONOR") {
+      setIsLoading(false);
+      return;
+    }
+
+    const fetchMyRequests = async () => {
+      try {
+        setIsLoading(true);
+        setError("");
+
+        const token = sessionStorage.getItem("accessToken");
+
+        if (!token) {
+          throw new Error("Authentication token not found. Please login again.");
+        }
+
+        const response = await fetch(
+          "http://localhost:5000/api/donations/my-requests",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.message || "Failed to load donation requests."
+          );
+        }
+
+        setRequests(data.requests || []);
+      } catch (err) {
+        console.error("Fetch my donation requests error:", err);
+        setError(err.message || "Something went wrong.");
+        toast.error(err.message || "Failed to load donation requests.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchMyRequests();
+  }, [isPending, session, role]);
 
   if (isPending) {
     return <p className="p-6 text-gray-500">Loading...</p>;
@@ -41,6 +83,20 @@ const MyDonationRequestsPage = () => {
       />
     );
   }
+
+  const handleStatusChange = (id, newStatus) => {
+    setRequests((prev) =>
+      prev.map((request) =>
+        request.id === id
+          ? { ...request, status: newStatus }
+          : request
+      )
+    );
+  };
+
+  const handleDelete = (id) => {
+    setRequests((prev) => prev.filter((request) => request.id !== id));
+  };
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -58,18 +114,37 @@ const MyDonationRequestsPage = () => {
         }
       />
 
-      <DonationRequestsTable
-        requests={requests}
-        role="DONOR"
-        onStatusChange={handleStatusChange}
-        onDelete={handleDelete}
-        detailBasePath="/dashboard/my-donation-requests"
-        editBasePath="/dashboard/my-donation-requests/edit"
-        emptyAction={{
-          label: "Create Donation Request",
-          href: "/dashboard/create-donation-request",
-        }}
-      />
+      {isLoading ? (
+        <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white px-6 py-16 text-center">
+          <p className="text-sm text-gray-500">
+            Loading donation requests...
+          </p>
+        </div>
+      ) : error ? (
+        <div className="rounded-2xl border border-red-200 bg-white px-6 py-12 text-center">
+          <p className="text-sm text-red-600">{error}</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-4 rounded-lg bg-[#7F1D1D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#DC2626]"
+          >
+            Try Again
+          </button>
+        </div>
+      ) : (
+        <DonationRequestsTable
+          requests={requests}
+          role="DONOR"
+          onStatusChange={handleStatusChange}
+          onDelete={handleDelete}
+          detailBasePath="/dashboard/my-donation-requests"
+          editBasePath="/dashboard/my-donation-requests/edit"
+          emptyAction={{
+            label: "Create Donation Request",
+            href: "/dashboard/create-donation-request",
+          }}
+        />
+      )}
     </div>
   );
 };
