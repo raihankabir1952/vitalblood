@@ -27,6 +27,18 @@ export const auth = betterAuth({
         type: "string",
         required: true,
       },
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "DONOR",
+        input: false,
+      },
+      status: {
+        type: "string",
+        required: false,
+        defaultValue: "ACTIVE",
+        input: false,
+      }
     },
   },
   emailAndPassword: {

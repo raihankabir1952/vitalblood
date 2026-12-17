@@ -55,9 +55,11 @@ router.post("/image", upload.single("image"), async (req, res) => {
     const result = await response.json();
 
     if (!response.ok || !result.success) {
+      console.error("ImgBB API Error:", result);
+
       return res.status(500).json({
         success: false,
-        message: "Image upload failed.",
+        message: result.error?.message || "Image upload failed.",
       });
     }
 

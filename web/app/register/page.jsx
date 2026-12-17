@@ -164,6 +164,8 @@ export default function RegisterPage() {
         );
 
         const uploadResult = await uploadResponse.json();
+        console.log("Upload Status:", uploadResponse.status);
+console.log("Upload Result:", JSON.stringify(uploadResult, null, 2));
 
         if (!uploadResponse.ok || !uploadResult.success) {
           throw new Error(

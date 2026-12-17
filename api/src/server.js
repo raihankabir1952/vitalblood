@@ -7,6 +7,7 @@ import { connectDB } from "./config/db.js";
 import { auth } from "./lib/auth.js";
 import { toNodeHandler } from "better-auth/node";
 import uploadRoutes from "./routes/upload.routes.js";
+import { verifyAuth } from "./middlewares/auth.middleware.js";
 
 // Environment variables
 dotenv.config();
@@ -33,6 +34,15 @@ app.use(express.json());
 app.get("/", (req, res) => {
   res.send("VitalBlood API is running!");
 });
+
+//protected test route
+app.get('/api/test', verifyAuth, (req,res) =>{
+  res.json({
+    success: true,
+    message: "Authentication successful!",
+    user: req.user,
+  })
+})
 
 // Server
 const PORT = process.env.PORT || 5000;
