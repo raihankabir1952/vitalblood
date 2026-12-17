@@ -1,14 +1,15 @@
-
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
     LayoutDashboard,
     UserRound,
+    FilePlus2,
+    ClipboardList,
     HeartHandshake,
-    History,
-    Settings,
+    Users,
     LogOut,
     Menu,
 } from "lucide-react";
@@ -18,43 +19,177 @@ import { Separator } from "@/components/ui/separator";
 import {
     Sheet,
     SheetContent,
+    SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient, useSession } from "@/lib/auth-client";
+import { ROLE_LABELS } from "@/lib/donation-constants";
 import { toast } from "sonner";
+
+// Menu items allowed for each role
+const ROLE_MENUS = {
+    DONOR: [
+        { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
+        {
+            name: "Create Donation Request",
+            href: "/dashboard/create-donation-request",
+            icon: FilePlus2,
+        },
+        {
+            name: "My Donation Requests",
+            href: "/dashboard/my-donation-requests",
+            icon: ClipboardList,
+        },
+    ],
+    VOLUNTEER: [
+        { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
+        {
+            name: "All Blood Donation Requests",
+            href: "/dashboard/all-blood-donation-request",
+            icon: HeartHandshake,
+        },
+    ],
+    ADMIN: [
+        { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
+        { name: "All Users", href: "/dashboard/all-users", icon: Users },
+        {
+            name: "All Blood Donation Requests",
+            href: "/dashboard/all-blood-donation-request",
+            icon: HeartHandshake,
+        },
+    ],
+};
+
+// Sidebar content
+const SidebarContent = ({
+    onNavigate,
+    isPending,
+    user,
+    role,
+    menuItems,
+    pathname,
+    onLogout,
+}) => (
+    <div className="flex h-full flex-col p-4">
+        {/* Logo */}
+        <Link
+            href="/"
+            onClick={onNavigate}
+            className="mb-4 flex shrink-0 items-center gap-2"
+        >
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#7F1D1D] text-xl font-bold text-white">
+                V
+            </div>
+
+            <span className="text-xl font-bold text-[#7F1D1D]">
+                VitalBlood
+            </span>
+        </Link>
+
+        <Separator className="mb-4 shrink-0 bg-[#7F1D1D]/10" />
+
+        {/* User info */}
+        {!isPending && user && (
+            <div className="mb-4 flex shrink-0 items-center gap-3 rounded-xl border border-[#7F1D1D]/10 bg-white p-3">
+                {user.image ? (
+                    <img
+                        src={user.image}
+                        alt={user.name || "User"}
+                        className="h-9 w-9 shrink-0 rounded-full border border-[#7F1D1D]/20 object-cover"
+                    />
+                ) : (
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7F1D1D] text-sm font-bold text-white">
+                        {user.name?.charAt(0)?.toUpperCase() || "U"}
+                    </div>
+                )}
+
+                <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#252525]">
+                        {user.name}
+                    </p>
+                    <p className="text-xs font-medium text-[#7F1D1D]">
+                        {ROLE_LABELS[role] || "Donor"}
+                    </p>
+                </div>
+            </div>
+        )}
+
+        {/* Navigation */}
+        <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto">
+            {isPending ? (
+                // Loading placeholders to avoid flashing wrong links
+                <div className="space-y-2">
+                    {[0, 1, 2, 3].map((item) => (
+                        <div
+                            key={item}
+                            className="h-9 w-full animate-pulse rounded-lg bg-[#7F1D1D]/10"
+                        />
+                    ))}
+                </div>
+            ) : (
+                menuItems.map((item) => {
+                    const Icon = item.icon;
+
+                    const isActive =
+                        item.href === "/dashboard"
+                            ? pathname === item.href
+                            : pathname === item.href ||
+                              pathname.startsWith(`${item.href}/`);
+
+                    return (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={onNavigate}
+                            className="block"
+                        >
+                            <Button
+                                variant="ghost"
+                                className={`h-auto w-full justify-start gap-3 whitespace-normal py-2 text-left ${isActive
+                                        ? "bg-[#7F1D1D] text-white hover:bg-[#7F1D1D] hover:text-white"
+                                        : "text-[#252525] hover:bg-[#7F1D1D]/10 hover:text-[#7F1D1D]"
+                                    }`}
+                            >
+                                <Icon className="h-5 w-5 shrink-0" />
+                                {item.name}
+                            </Button>
+                        </Link>
+                    );
+                })
+            )}
+        </nav>
+
+        <Separator className="my-3 shrink-0 bg-[#7F1D1D]/10" />
+
+        {/* Logout */}
+        <Button
+            onClick={() => {
+                if (onNavigate) onNavigate();
+                onLogout();
+            }}
+            variant="ghost"
+            className="w-full shrink-0 justify-start gap-3 text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
+        >
+            <LogOut className="h-5 w-5" />
+            Logout
+        </Button>
+    </div>
+);
 
 const Sidebar = () => {
     const pathname = usePathname();
     const router = useRouter();
+    const [sheetOpen, setSheetOpen] = useState(false);
 
-    const menuItems = [
-        {
-            name: "Overview",
-            href: "/dashboard",
-            icon: LayoutDashboard,
-        },
-        {
-            name: "My Profile",
-            href: "/dashboard/profile",
-            icon: UserRound,
-        },
-        {
-            name: "Donation Requests",
-            href: "/dashboard/requests",
-            icon: HeartHandshake,
-        },
-        {
-            name: "Donation History",
-            href: "/dashboard/history",
-            icon: History,
-        },
-        {
-            name: "Settings",
-            href: "/dashboard/settings",
-            icon: Settings,
-        },
-    ];
+    const { data: session, isPending } = useSession();
+    const user = session?.user;
+
+    const role = (user?.role || "DONOR").toUpperCase();
+    const menuItems = user ? ROLE_MENUS[role] || ROLE_MENUS.DONOR : [];
 
     // Handle logout
     const handleLogout = async () => {
@@ -83,77 +218,20 @@ const Sidebar = () => {
         }
     };
 
-    // Sidebar content
-    const SidebarContent = ({ onNavigate }) => (
-        <div className="flex h-full flex-col p-4">
-            {/* Logo */}
-            <Link
-                href="/"
-                onClick={onNavigate}
-                className="mb-4 flex shrink-0 items-center gap-2"
-            >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#7F1D1D] text-xl font-bold text-white">
-                    V
-                </div>
-
-                <span className="text-xl font-bold text-[#7F1D1D]">
-                    VitalBlood
-                </span>
-            </Link>
-
-            <Separator className="mb-4 shrink-0 bg-[#7F1D1D]/10" />
-
-            {/* Navigation */}
-            <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto">
-                {menuItems.map((item) => {
-                    const Icon = item.icon;
-
-                    const isActive =
-                        item.href === "/dashboard"
-                            ? pathname === item.href
-                            : pathname.startsWith(item.href);
-
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            onClick={onNavigate}
-                            className="block"
-                        >
-                            <Button
-                                variant="ghost"
-                                className={`w-full justify-start gap-3 ${isActive
-                                        ? "bg-[#7F1D1D] text-white hover:bg-[#7F1D1D] hover:text-white"
-                                        : "text-[#252525] hover:bg-[#7F1D1D]/10 hover:text-[#7F1D1D]"
-                                    }`}
-                            >
-                                <Icon className="h-5 w-5" />
-                                {item.name}
-                            </Button>
-                        </Link>
-                    );
-                })}
-            </nav>
-
-            <Separator className="my-3 shrink-0 bg-[#7F1D1D]/10" />
-
-            {/* Logout */}
-            <Button
-                onClick={handleLogout}
-                variant="ghost"
-                className="w-full shrink-0 justify-start gap-3 text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
-            >
-                <LogOut className="h-5 w-5" />
-                Logout
-            </Button>
-        </div>
-    );
+    const sidebarProps = {
+        isPending,
+        user,
+        role,
+        menuItems,
+        pathname,
+        onLogout: handleLogout,
+    };
 
     return (
         <>
             {/* Desktop Sidebar */}
-            <aside className="hidden h-screen w-64 shrink-0 border-r border-[#7F1D1D]/10 bg-[#F5F0E8] md:block">
-                <SidebarContent />
+            <aside className="hidden h-screen w-64 shrink-0 border-r border-[#7F1D1D]/10 bg-[#F5F0E8] md:sticky md:top-0 md:block">
+                <SidebarContent {...sidebarProps} />
             </aside>
 
             {/* Mobile Sidebar */}
@@ -168,7 +246,7 @@ const Sidebar = () => {
                     </span>
                 </Link>
 
-                <Sheet>
+                <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                     <SheetTrigger
                         type="button"
                         aria-label="Open navigation menu"
@@ -181,7 +259,13 @@ const Sidebar = () => {
                         side="left"
                         className="w-64 border-r border-[#7F1D1D]/10 bg-[#F5F0E8] p-0"
                     >
-                        <SidebarContent onNavigate={() => { }} />
+                        <SheetTitle className="sr-only">
+                            Navigation Menu
+                        </SheetTitle>
+                        <SidebarContent
+                            {...sidebarProps}
+                            onNavigate={() => setSheetOpen(false)}
+                        />
                     </SheetContent>
                 </Sheet>
             </div>
