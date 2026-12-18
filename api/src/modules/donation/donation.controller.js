@@ -1,5 +1,13 @@
 
-import { createDonation, getMyDonations,deleteMyDonation,getDonationById,updateMyDonation } from "./donation.service.js";
+import {
+  createDonation,
+  getMyDonations,
+  deleteMyDonation,
+  getDonationById,
+  updateMyDonation,
+  getAllDonations,
+  updateDonationStatus
+} from "./donation.service.js";
 
 
 const VALID_BLOOD_GROUPS = [
@@ -159,6 +167,29 @@ export const getMyDonationRequests = async (req, res) => {
     });
   } catch (error) {
     console.error("Get my donation requests error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch donation requests.",
+    });
+  }
+};
+// Get all donation requests (Admin and Volunteer)
+export const getAllDonationRequests = async (req, res) => {
+  try {
+    const requests = await getAllDonations();
+
+    const formattedRequests = requests.map(({ _id, ...request }) => ({
+      ...request,
+      id: _id.toString(),
+    }));
+
+    return res.status(200).json({
+      success: true,
+      requests: formattedRequests,
+    });
+  } catch (error) {
+    console.error("Get all donation requests error:", error);
 
     return res.status(500).json({
       success: false,
@@ -355,6 +386,60 @@ export const updateDonationRequest = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to update donation request.",
+    });
+  }
+};
+// Update donation request status (Admin and Volunteer)
+export const updateDonationRequestStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body || {};
+
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request ID.",
+      });
+    }
+
+    const validStatuses = ["PENDING", "INPROGRESS", "DONE", "CANCELED"];
+
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request status.",
+      });
+    }
+    // Volunteer can only use PENDING and INPROGRESS
+    if (
+      req.user.role === "VOLUNTEER" &&
+      !["PENDING", "INPROGRESS"].includes(status)
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Volunteers can only use PENDING and INPROGRESS statuses.",
+      });
+    }
+
+    const result = await updateDonationStatus(id, status);
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Donation request not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Donation request status updated successfully.",
+    });
+  } catch (error) {
+    console.error("Update donation status error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update donation request status.",
     });
   }
 };

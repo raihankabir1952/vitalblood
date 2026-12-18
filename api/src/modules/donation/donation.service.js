@@ -63,3 +63,30 @@ export const updateMyDonation = async (
 
   return result;
 };
+// Get all donation requests
+export const getAllDonations = async () => {
+  const requests = await db
+    .collection("donationRequests")
+    .find()
+    .sort({ createdAt: -1 })
+    .toArray();
+
+  return requests;
+};
+
+// Update donation request status
+export const updateDonationStatus = async (requestId, status) => {
+  const result = await db.collection("donationRequests").updateOne(
+    {
+      _id: new ObjectId(requestId),
+    },
+    {
+      $set: {
+        status,
+        updatedAt: new Date(),
+      },
+    }
+  );
+
+  return result;
+};

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -7,8 +8,6 @@ import {
   Eye,
   Pencil,
   Trash2,
-  Check,
-  X,
   Inbox,
   ChevronLeft,
   ChevronRight,
@@ -52,8 +51,11 @@ const PAGE_SIZE = 5;
 
 const formatDate = (date) => {
   if (!date) return "—";
+
   const parsed = new Date(`${date}T00:00:00`);
+
   if (Number.isNaN(parsed.getTime())) return date;
+
   return parsed.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -63,10 +65,14 @@ const formatDate = (date) => {
 
 const formatTime = (time) => {
   if (!time) return "—";
+
   const [hours, minutes] = time.split(":");
   const parsed = new Date();
+
   parsed.setHours(Number(hours), Number(minutes), 0, 0);
+
   if (Number.isNaN(parsed.getTime())) return time;
+
   return parsed.toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
@@ -90,7 +96,7 @@ const DonationRequestsTable = ({
   const isAdmin = role === "ADMIN";
   const isVolunteer = role === "VOLUNTEER";
 
-  // Volunteers can only move requests between PENDING and INPROGRESS
+  // Volunteers can only use these statuses
   const volunteerStatuses = ["PENDING", "INPROGRESS"];
 
   const filteredRequests =
@@ -102,6 +108,7 @@ const DonationRequestsTable = ({
     1,
     Math.ceil(filteredRequests.length / PAGE_SIZE)
   );
+
   const safePage = Math.min(page, totalPages);
 
   const paginatedRequests = filteredRequests.slice(
@@ -114,14 +121,22 @@ const DonationRequestsTable = ({
     setPage(1);
   };
 
-  const handleStatusUpdate = (request, newStatus) => {
+  // Update donation status
+  const handleStatusUpdate = async (request, newStatus) => {
     if (newStatus === request.status) return;
-    onStatusChange?.(request.id, newStatus);
-    toast.success(
-      `Status updated to ${STATUS_LABELS[newStatus]} (demo only).`
-    );
+
+    try {
+      await onStatusChange?.(request.id, newStatus);
+
+      toast.success(
+        `Status updated to ${STATUS_LABELS[newStatus]}.`
+      );
+    } catch (error) {
+      toast.error(error.message || "Failed to update status.");
+    }
   };
 
+  // Delete donation request
   const confirmDelete = async () => {
     if (!deleteTarget) return;
 
@@ -154,10 +169,11 @@ const DonationRequestsTable = ({
               key={status}
               type="button"
               onClick={() => handleFilterChange(status)}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${statusFilter === status
+              className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                statusFilter === status
                   ? "border-[#7F1D1D] bg-[#7F1D1D] text-white"
                   : "border-[#7F1D1D]/20 bg-white text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
-                }`}
+              }`}
             >
               {status === "ALL" ? "All" : STATUS_LABELS[status]}
             </button>
@@ -171,7 +187,6 @@ const DonationRequestsTable = ({
       </div>
 
       {filteredRequests.length === 0 ? (
-        // Empty state
         <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#7F1D1D]/10 text-[#7F1D1D]">
             <Inbox className="h-8 w-8" />
@@ -204,24 +219,31 @@ const DonationRequestsTable = ({
                 <TableHead className="px-4 font-semibold text-[#7F1D1D]">
                   Recipient Name
                 </TableHead>
+
                 <TableHead className="px-4 font-semibold text-[#7F1D1D]">
                   Recipient Location
                 </TableHead>
+
                 <TableHead className="px-4 font-semibold text-[#7F1D1D]">
                   Donation Date
                 </TableHead>
+
                 <TableHead className="px-4 font-semibold text-[#7F1D1D]">
                   Donation Time
                 </TableHead>
+
                 <TableHead className="px-4 font-semibold text-[#7F1D1D]">
                   Blood Group
                 </TableHead>
+
                 <TableHead className="px-4 font-semibold text-[#7F1D1D]">
                   Donation Status
                 </TableHead>
+
                 <TableHead className="px-4 font-semibold text-[#7F1D1D]">
                   Donor Information
                 </TableHead>
+
                 <TableHead className="px-4 text-right font-semibold text-[#7F1D1D]">
                   Actions
                 </TableHead>
@@ -269,6 +291,7 @@ const DonationRequestsTable = ({
                           <p className="font-semibold text-[#252525]">
                             {request.donorName}
                           </p>
+
                           {request.donorPhone && (
                             <p className="mt-1 flex items-center gap-1 text-xs text-gray-500">
                               <Phone className="h-3 w-3" />
@@ -283,42 +306,13 @@ const DonationRequestsTable = ({
 
                     <TableCell className="px-4 py-4">
                       <div className="flex flex-col items-end gap-2">
-                        {/* DONE and CANCEL only when INPROGRESS, for donors and admins */}
-                        {isInProgress && (isDonor || isAdmin) && (
-                          <div className="flex items-center gap-2">
-                            <Button
-                              type="button"
-                              size="sm"
-                              onClick={() =>
-                                handleStatusUpdate(request, "DONE")
-                              }
-                              className="bg-[#7F1D1D] text-white hover:bg-[#7F1D1D]/90"
-                            >
-                              <Check className="h-3.5 w-3.5" />
-                              Done
-                            </Button>
-
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={() =>
-                                handleStatusUpdate(request, "CANCELED")
-                              }
-                              className="border-[#DC2626]/30 text-[#DC2626] hover:bg-[#DC2626]/10"
-                            >
-                              <X className="h-3.5 w-3.5" />
-                              Cancel
-                            </Button>
-                          </div>
-                        )}
-
-                        {/* Status update: admins can set any status, volunteers only PENDING/INPROGRESS */}
+                        {/* Admin status update */}
                         {isAdmin && (
                           <div className="flex items-center gap-2">
                             <span className="text-xs text-gray-500">
                               Update:
                             </span>
+
                             <Select
                               items={DONATION_STATUSES.map((status) => ({
                                 label: STATUS_LABELS[status],
@@ -336,6 +330,7 @@ const DonationRequestsTable = ({
                               >
                                 <SelectValue />
                               </SelectTrigger>
+
                               <SelectContent>
                                 {DONATION_STATUSES.map((status) => (
                                   <SelectItem key={status} value={status}>
@@ -347,12 +342,14 @@ const DonationRequestsTable = ({
                           </div>
                         )}
 
+                        {/* Volunteer status update */}
                         {isVolunteer &&
-                          (isInProgress || request.status === "PENDING") && (
+                          (request.status === "PENDING" || isInProgress) && (
                             <div className="flex items-center gap-2">
                               <span className="text-xs text-gray-500">
                                 Update:
                               </span>
+
                               <Select
                                 items={volunteerStatuses.map((status) => ({
                                   label: STATUS_LABELS[status],
@@ -370,6 +367,7 @@ const DonationRequestsTable = ({
                                 >
                                   <SelectValue />
                                 </SelectTrigger>
+
                                 <SelectContent>
                                   {volunteerStatuses.map((status) => (
                                     <SelectItem key={status} value={status}>
@@ -411,7 +409,7 @@ const DonationRequestsTable = ({
                             </Link>
                           )}
 
-                          {(isDonor || isAdmin) && (
+                          {(isDonor || isAdmin) && onDelete && (
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(request)}
@@ -487,7 +485,10 @@ const DonationRequestsTable = ({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete donation request?</AlertDialogTitle>
+            <AlertDialogTitle>
+              Delete donation request?
+            </AlertDialogTitle>
+
             <AlertDialogDescription>
               This will permanently remove the request for{" "}
               <span className="font-semibold text-[#252525]">
@@ -499,6 +500,7 @@ const DonationRequestsTable = ({
 
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
+
             <AlertDialogAction
               onClick={confirmDelete}
               className="bg-[#DC2626] text-white hover:bg-[#B91C1C]"

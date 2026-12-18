@@ -6,7 +6,15 @@ import {
   allowRoles,
 } from "../../middleware/auth.middleware.js";
 
-import { createDonationRequest, getMyDonationRequests, deleteDonationRequest, getDonationRequestById, updateDonationRequest } from "./donation.controller.js";
+import { 
+  createDonationRequest, 
+  getMyDonationRequests, 
+  deleteDonationRequest, 
+  getDonationRequestById, 
+  updateDonationRequest,
+  getAllDonationRequests,
+  updateDonationRequestStatus,
+ } from "./donation.controller.js";
 
 const router = express.Router();
 
@@ -16,6 +24,21 @@ router.get(
   verifyJWT,
   allowRoles("DONOR"),
   getMyDonationRequests
+);
+// Get all donation requests (Admin and Volunteer)
+router.get(
+  "/all-requests",
+  verifyJWT,
+  allowRoles("ADMIN", "VOLUNTEER"),
+  getAllDonationRequests
+);
+
+// Update donation request status (Admin and Volunteer)
+router.patch(
+  "/:id/status",
+  verifyJWT,
+  allowRoles("ADMIN", "VOLUNTEER"),
+  updateDonationRequestStatus
 );
 // Create donation request (Logged-in donor only)
 router.post("/", verifyJWT, allowRoles("DONOR"), createDonationRequest);

@@ -185,7 +185,7 @@ const NavbarContent = () => {
                 href="/login"
                 className={`rounded-lg border px-5 py-2 text-sm font-semibold transition ${
                   showBackground
-                    ? "border-[#7F1D1D] text-[#7F1D1D] hover:bg-[#7F1D1D] hover:text-white"
+                    ? "border-[#7F1D1D] text-[#7F1D1D] hover:bg-[#11b33f] hover:text-white"
                     : "border-white text-white hover:bg-white hover:text-[#7F1D1D]"
                 }`}
               >
@@ -272,7 +272,7 @@ const NavbarContent = () => {
                   <Link
                     href="/login"
                     onClick={() => setIsOpen(false)}
-                    className="flex-1 rounded-lg border border-[#7F1D1D] py-2 text-center font-semibold text-[#7F1D1D] transition hover:bg-[#7F1D1D] hover:text-white"
+                    className="flex-1 rounded-lg border border-[#119d1f] py-2 text-center font-semibold text-[#089e21] transition hover:bg-[#7F1D1D] hover:text-green"
                   >
                     Login
                   </Link>
