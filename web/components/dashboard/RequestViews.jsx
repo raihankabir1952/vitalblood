@@ -140,15 +140,20 @@ export const EditDonationRequestView = ({
   requestId,
   backHref = "/dashboard/my-donation-requests",
   backLabel = "Back to My Donation Requests",
+  role = "DONOR",
 }) => {
   const { request, loading, error, retry } =
-    useDonationRequest(requestId, "DONOR");
+    useDonationRequest(requestId, role);
 
   return (
     <div className="space-y-6">
       <DashboardPageHeader
         title="Edit Donation Request"
-        description="Update your donation request information."
+        description={
+          role === "ADMIN"
+            ? "Update donation request information."
+            : "Update your donation request information."
+        }
       />
 
       {loading ? (
@@ -156,7 +161,11 @@ export const EditDonationRequestView = ({
       ) : error ? (
         <RequestError message={error} onRetry={retry} />
       ) : request ? (
-        <DonationRequestForm mode="edit" initialData={request} />
+        <DonationRequestForm
+          mode="edit"
+          initialData={request}
+          role={role}
+        />
       ) : (
         <NotFoundCard backHref={backHref} backLabel={backLabel} />
       )}

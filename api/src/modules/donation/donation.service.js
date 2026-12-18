@@ -98,3 +98,22 @@ export const getDonationByIdForStaff = async (requestId) => {
 
   return request;
 };
+// Update donation request (Admin only)
+export const updateDonationByAdmin = async (
+  requestId,
+  donationData
+) => {
+  const result = await db.collection("donationRequests").updateOne(
+    {
+      _id: new ObjectId(requestId),
+    },
+    {
+      $set: {
+        ...donationData,
+        updatedAt: new Date(),
+      },
+    }
+  );
+
+  return result;
+};

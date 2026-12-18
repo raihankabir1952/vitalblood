@@ -123,6 +123,7 @@ export const AdminEditRequestPage = ({ requestId }) => {
       requestId={requestId}
       backHref="/dashboard/all-blood-donation-request"
       backLabel="Back to All Blood Donation Requests"
+      role="ADMIN"
     />
   );
 };

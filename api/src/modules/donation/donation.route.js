@@ -15,6 +15,7 @@ import {
   getAllDonationRequests,
   updateDonationRequestStatus,
   getDonationRequestByIdForStaff,
+  updateDonationRequestByAdmin,
  } from "./donation.controller.js";
 
 const router = express.Router();
@@ -64,7 +65,13 @@ router.get(
   allowRoles("DONOR"),
   getDonationRequestById
 );
-
+// Update donation request (Admin only)
+router.put(
+  "/admin/:id",
+  verifyJWT,
+  allowRoles("ADMIN"),
+  updateDonationRequestByAdmin
+);
 // Update donation request
 router.put(
   "/:id",

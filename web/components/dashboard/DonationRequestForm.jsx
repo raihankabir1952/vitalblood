@@ -43,12 +43,17 @@ const initialFormState = {
   requestMessage: "",
 };
 
-const DonationRequestForm = ({ mode = "create", initialData = null }) => {
+const DonationRequestForm = ({
+  mode = "create",
+  initialData = null,
+  role = "DONOR",
+}) => {
   const router = useRouter();
   const { data: session, isPending } = useSession();
 
   const user = session?.user;
   const isEdit = mode === "edit";
+  const isAdmin = role === "ADMIN";
   const isBlocked = user?.status?.toUpperCase() === "BLOCKED";
 
   const [formData, setFormData] = useState(() => ({
@@ -81,8 +86,15 @@ const DonationRequestForm = ({ mode = "create", initialData = null }) => {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const requesterName = user?.name || "";
-  const requesterEmail = user?.email || "";
+  const requesterName =
+    isEdit && isAdmin
+      ? initialData?.requesterName || ""
+      : user?.name || "";
+
+  const requesterEmail =
+    isEdit && isAdmin
+      ? initialData?.requesterEmail || ""
+      : user?.email || "";
 
   // Filter upazilas according to selected district
   const filteredUpazilas = useMemo(
@@ -210,7 +222,9 @@ const DonationRequestForm = ({ mode = "create", initialData = null }) => {
     };
 
     const url = isEdit
-      ? `http://localhost:5000/api/donations/${initialData.id}`
+      ? isAdmin
+        ? `http://localhost:5000/api/donations/admin/${initialData.id}`
+        : `http://localhost:5000/api/donations/${initialData.id}`
       : "http://localhost:5000/api/donations";
 
     const method = isEdit ? "PUT" : "POST";
@@ -241,7 +255,11 @@ const DonationRequestForm = ({ mode = "create", initialData = null }) => {
           : "Donation request created successfully."
       );
 
-      router.push("/dashboard/my-donation-requests");
+      router.push(
+        isAdmin
+          ? "/dashboard/all-blood-donation-request"
+          : "/dashboard/my-donation-requests"
+      );
     } catch (error) {
       console.error("Save donation request error:", error);
       toast.error(error.message || "Something went wrong.");
