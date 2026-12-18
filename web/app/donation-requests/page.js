@@ -77,11 +77,6 @@ const DonationRequestsPage = () => {
       return;
     }
 
-    if (user.role?.toUpperCase() !== "DONOR") {
-      toast.error("Only donors can accept donation requests.");
-      return;
-    }
-
     const requesterId = String(request.requesterId);
     const currentUserId = String(user.id);
 
@@ -134,6 +129,7 @@ const DonationRequestsPage = () => {
       setLoadingId(null);
     }
   };
+
 
   const formatDate = (date) => {
     if (!date) return "Not specified";

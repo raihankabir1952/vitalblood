@@ -57,7 +57,7 @@ router.patch(
 router.patch(
   "/:id/accept",
   verifyJWT,
-  allowRoles("DONOR"),
+  allowRoles("DONOR", "VOLUNTEER", "ADMIN"),
   acceptDonationRequestByDonor
 );
 // Update donation request status (Admin and Volunteer)

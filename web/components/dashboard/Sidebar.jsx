@@ -31,7 +31,6 @@ import { toast } from "sonner";
 const ROLE_MENUS = {
     DONOR: [
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-        { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
         {
             name: "Create Donation Request",
             href: "/dashboard/create-donation-request",
@@ -42,9 +41,22 @@ const ROLE_MENUS = {
             href: "/dashboard/my-donation-requests",
             icon: ClipboardList,
         },
+        {
+            name: "Donation Requests",
+            href: "/donation-requests",
+            icon: HeartHandshake,
+        },
+        { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
+
     ],
+
     VOLUNTEER: [
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        {
+            name: "Donation Requests",
+            href: "/donation-requests",
+            icon: HeartHandshake,
+        },
         { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
         {
             name: "All Blood Donation Requests",
@@ -52,8 +64,14 @@ const ROLE_MENUS = {
             icon: HeartHandshake,
         },
     ],
+
     ADMIN: [
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        {
+            name: "Donation Requests",
+            href: "/donation-requests",
+            icon: HeartHandshake,
+        },
         { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
         { name: "All Users", href: "/dashboard/all-users", icon: Users },
         {
@@ -138,7 +156,7 @@ const SidebarContent = ({
                         item.href === "/dashboard"
                             ? pathname === item.href
                             : pathname === item.href ||
-                              pathname.startsWith(`${item.href}/`);
+                            pathname.startsWith(`${item.href}/`);
 
                     return (
                         <Link
@@ -150,8 +168,8 @@ const SidebarContent = ({
                             <Button
                                 variant="ghost"
                                 className={`h-auto w-full justify-start gap-3 whitespace-normal py-2 text-left ${isActive
-                                        ? "bg-[#7F1D1D] text-white hover:bg-[#7F1D1D] hover:text-white"
-                                        : "text-[#252525] hover:bg-[#7F1D1D]/10 hover:text-[#7F1D1D]"
+                                    ? "bg-[#7F1D1D] text-white hover:bg-[#7F1D1D] hover:text-white"
+                                    : "text-[#252525] hover:bg-[#7F1D1D]/10 hover:text-[#7F1D1D]"
                                     }`}
                             >
                                 <Icon className="h-5 w-5 shrink-0" />
