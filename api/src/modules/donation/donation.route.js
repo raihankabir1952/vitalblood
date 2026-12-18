@@ -16,6 +16,7 @@ import {
   updateDonationRequestStatus,
   getDonationRequestByIdForStaff,
   updateDonationRequestByAdmin,
+  deleteDonationRequestByAdmin,
  } from "./donation.controller.js";
 
 const router = express.Router();
@@ -51,6 +52,13 @@ router.patch(
 );
 // Create donation request (Logged-in donor only)
 router.post("/", verifyJWT, allowRoles("DONOR"), createDonationRequest);
+// Delete donation request (Admin only)
+router.delete(
+  "/admin/:id",
+  verifyJWT,
+  allowRoles("ADMIN"),
+  deleteDonationRequestByAdmin
+);
 // Delete own donation request
 router.delete(
   "/:id",

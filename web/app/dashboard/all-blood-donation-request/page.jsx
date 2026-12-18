@@ -109,7 +109,7 @@ const AllBloodDonationRequestsPage = () => {
     try {
       const token = sessionStorage.getItem("accessToken");
 
-      const response = await fetch(`${API_URL}/${id}`, {
+      const response = await fetch(`${API_URL}/admin/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,

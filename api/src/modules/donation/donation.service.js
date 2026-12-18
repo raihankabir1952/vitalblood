@@ -117,3 +117,11 @@ export const updateDonationByAdmin = async (
 
   return result;
 };
+// Delete donation request (Admin only)
+export const deleteDonationByAdmin = async (requestId) => {
+  const result = await db.collection("donationRequests").deleteOne({
+    _id: new ObjectId(requestId),
+  });
+
+  return result;
+};
