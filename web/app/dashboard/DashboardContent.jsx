@@ -3,19 +3,35 @@
 
 import { useEffect, useState } from "react";
 import { useSession } from "@/lib/auth-client";
+import { toast } from "sonner";
 import StatCards from "@/components/dashboard/StatCards";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
+
+const API_URL = "http://localhost:5000/api/donations";
 
 const DashboardContent = () => {
   const { data: session, isPending } = useSession();
 
   const user = session?.user;
   const role = (user?.role || "DONOR").toUpperCase();
-
   const showStats = role === "ADMIN" || role === "VOLUNTEER";
 
   const [requests, setRequests] = useState([]);
   const [loadingRequests, setLoadingRequests] = useState(true);
+  const [statusTarget, setStatusTarget] = useState(null);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
 
+  // Fetch donor's recent donation requests
   useEffect(() => {
     if (isPending || !user || role !== "DONOR") return;
 
@@ -25,14 +41,11 @@ const DashboardContent = () => {
 
         if (!token) return;
 
-        const response = await fetch(
-          "http://localhost:5000/api/donations/my-requests",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await fetch(`${API_URL}/my-requests`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         const data = await response.json();
 
@@ -53,28 +66,71 @@ const DashboardContent = () => {
     fetchMyRequests();
   }, [isPending, user, role]);
 
-  if (isPending) {
-    return <p className="p-6 text-gray-500">Loading dashboard...</p>;
-  }
+  // Donor updates own donation request status
+  const handleStatusChange = async () => {
+    if (!statusTarget) return;
+
+    setUpdatingStatus(true);
+
+    try {
+      const token = sessionStorage.getItem("accessToken");
+
+      const response = await fetch(
+        `${API_URL}/my-requests/${statusTarget.id}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            status: statusTarget.status,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to update status.");
+      }
+
+      setRequests((prev) =>
+        prev.map((request) =>
+          request.id === statusTarget.id
+            ? { ...request, status: statusTarget.status }
+            : request
+        )
+      );
+
+      toast.success(data.message || "Status updated successfully.");
+      setStatusTarget(null);
+    } catch (error) {
+      console.error("Donor status update error:", error);
+      toast.error(error.message || "Failed to update status.");
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
 
   const getStatusStyle = (status) => {
     switch (status) {
       case "PENDING":
         return "bg-yellow-100 text-yellow-800";
-
       case "INPROGRESS":
         return "bg-blue-100 text-blue-800";
-
-      case "COMPLETED":
+      case "DONE":
         return "bg-green-100 text-green-800";
-
-      case "CANCELLED":
+      case "CANCELED":
         return "bg-red-100 text-red-800";
-
       default:
         return "bg-gray-100 text-gray-700";
     }
   };
+
+  if (isPending) {
+    return <p className="p-6 text-gray-500">Loading dashboard...</p>;
+  }
 
   return (
     <div className="min-h-screen bg-[#F5F0E8] p-6 md:p-10">
@@ -115,28 +171,16 @@ const DashboardContent = () => {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px] text-left">
+              <table className="w-full min-w-[850px] text-left">
                 <thead>
                   <tr className="border-b border-gray-200 bg-[#F5F0E8] text-sm text-gray-700">
-                    <th className="px-4 py-3 font-semibold">
-                      Recipient
-                    </th>
-
-                    <th className="px-4 py-3 font-semibold">
-                      Blood Group
-                    </th>
-
-                    <th className="px-4 py-3 font-semibold">
-                      Location
-                    </th>
-
-                    <th className="px-4 py-3 font-semibold">
-                      Donation Date
-                    </th>
-
-                    <th className="px-4 py-3 font-semibold">
-                      Status
-                    </th>
+                    <th className="px-4 py-3 font-semibold">Recipient</th>
+                    <th className="px-4 py-3 font-semibold">Blood Group</th>
+                    <th className="px-4 py-3 font-semibold">Location</th>
+                    <th className="px-4 py-3 font-semibold">Donation Date</th>
+                    <th className="px-4 py-3 font-semibold">Donation Time</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                    <th className="px-4 py-3 font-semibold">Actions</th>
                   </tr>
                 </thead>
 
@@ -166,6 +210,10 @@ const DashboardContent = () => {
                       </td>
 
                       <td className="px-4 py-4">
+                        {request.donationTime}
+                      </td>
+
+                      <td className="px-4 py-4">
                         <span
                           className={`rounded-full px-3 py-1 text-xs font-semibold ${getStatusStyle(
                             request.status
@@ -173,6 +221,44 @@ const DashboardContent = () => {
                         >
                           {request.status}
                         </span>
+                      </td>
+
+                      <td className="px-4 py-4">
+                        {request.status === "INPROGRESS" && (
+                          <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              className="bg-green-600 text-white hover:bg-green-700"
+                              onClick={() =>
+                                setStatusTarget({
+                                  id: request.id,
+                                  status: "DONE",
+                                })
+                              }
+                            >
+                              Done
+                            </Button>
+
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() =>
+                                setStatusTarget({
+                                  id: request.id,
+                                  status: "CANCELED",
+                                })
+                              }
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        )}
+
+                        {request.status !== "INPROGRESS" && (
+                          <span className="text-xs text-gray-400">
+                            No actions
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -184,6 +270,50 @@ const DashboardContent = () => {
 
       {/* Admin and Volunteer Statistics */}
       {showStats && <StatCards />}
+
+      {/* Status Confirmation Dialog */}
+      <AlertDialog
+        open={!!statusTarget}
+        onOpenChange={(open) => {
+          if (!open && !updatingStatus) {
+            setStatusTarget(null);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Confirm Status Update
+            </AlertDialogTitle>
+
+            <AlertDialogDescription>
+              Are you sure you want to change this donation request status to{" "}
+              <strong>{statusTarget?.status}</strong>?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={updatingStatus}>
+              Cancel
+            </AlertDialogCancel>
+
+            <AlertDialogAction
+              disabled={updatingStatus}
+              onClick={(event) => {
+                event.preventDefault();
+                handleStatusChange();
+              }}
+              className={
+                statusTarget?.status === "DONE"
+                  ? "bg-green-600 hover:bg-green-700"
+                  : "bg-red-600 hover:bg-red-700"
+              }
+            >
+              {updatingStatus ? "Updating..." : "Confirm"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

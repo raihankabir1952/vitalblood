@@ -10,6 +10,7 @@ import {
   getDonationByIdForStaff,
   updateDonationByAdmin,
   deleteDonationByAdmin,
+  updateMyDonationStatus,
 } from "./donation.service.js";
 
 
@@ -628,6 +629,52 @@ export const deleteDonationRequestByAdmin = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to delete donation request.",
+    });
+  }
+};
+// Donor updates own donation request status
+export const updateMyDonationRequestStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body || {};
+
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request ID.",
+      });
+    }
+
+    if (!["DONE", "CANCELED"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Donors can only update status to DONE or CANCELED.",
+      });
+    }
+
+    const result = await updateMyDonationStatus(
+      id,
+      req.user.id,
+      status
+    );
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Donation request not found or cannot be updated.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Donation request status updated successfully.",
+    });
+  } catch (error) {
+    console.error("Donor update donation status error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update donation request status.",
     });
   }
 };

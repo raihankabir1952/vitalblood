@@ -125,3 +125,25 @@ export const deleteDonationByAdmin = async (requestId) => {
 
   return result;
 };
+// Donor updates own INPROGRESS request to DONE or CANCELED
+export const updateMyDonationStatus = async (
+  requestId,
+  requesterId,
+  status
+) => {
+  const result = await db.collection("donationRequests").updateOne(
+    {
+      _id: new ObjectId(requestId),
+      requesterId,
+      status: "INPROGRESS",
+    },
+    {
+      $set: {
+        status,
+        updatedAt: new Date(),
+      },
+    }
+  );
+
+  return result;
+};
