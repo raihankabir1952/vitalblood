@@ -1,4 +1,8 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
+
 import {
   Users,
   HeartHandshake,
@@ -6,30 +10,64 @@ import {
   HeartPulse,
 } from "lucide-react";
 
-const statistics = [
-  {
-    title: "Registered Donors",
-    value: "0",
-    icon: Users,
-  },
-  {
-    title: "Successful Donations",
-    value: "0",
-    icon: HeartHandshake,
-  },
-  {
-    title: "Donation Requests",
-    value: "0",
-    icon: ClipboardList,
-  },
-  {
-    title: "Lives Impacted",
-    value: "0",
-    icon: HeartPulse,
-  },
-];
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 const Statistics = () => {
+  const [statistics, setStatistics] = useState({
+    registeredDonors: 0,
+    successfulDonations: 0,
+    totalRequests: 0,
+    livesImpacted: 0,
+  });
+
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStatistics = async () => {
+      try {
+        const response = await fetch(`${API_URL}/statistics`);
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Failed to fetch statistics.");
+        }
+
+        setStatistics(data.statistics);
+      } catch (error) {
+        console.error("Statistics fetch error:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStatistics();
+  }, []);
+
+  const statisticsData = [
+    {
+      title: "Registered Donors",
+      value: statistics.registeredDonors,
+      icon: Users,
+    },
+    {
+      title: "Successful Donations",
+      value: statistics.successfulDonations,
+      icon: HeartHandshake,
+    },
+    {
+      title: "Donation Requests",
+      value: statistics.totalRequests,
+      icon: ClipboardList,
+    },
+    {
+      title: "Lives Impacted",
+      value: statistics.livesImpacted,
+      icon: HeartPulse,
+    },
+  ];
+
   return (
     <section className="bg-[#F5F0E8] px-5 py-20 md:px-8">
       <div className="mx-auto max-w-7xl">
@@ -51,7 +89,7 @@ const Statistics = () => {
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {statistics.map((item) => {
+          {statisticsData.map((item) => {
             const Icon = item.icon;
 
             return (
@@ -67,7 +105,7 @@ const Statistics = () => {
                 </div>
 
                 <h3 className="mb-2 text-3xl font-bold text-[#7F1D1D]">
-                  {item.value}
+                  {loading ? "..." : item.value.toLocaleString()}
                 </h3>
 
                 <p className="font-medium text-[#252525]">
