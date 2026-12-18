@@ -90,3 +90,11 @@ export const updateDonationStatus = async (requestId, status) => {
 
   return result;
 };
+// Get single donation request (Admin and Volunteer)
+export const getDonationByIdForStaff = async (requestId) => {
+  const request = await db.collection("donationRequests").findOne({
+    _id: new ObjectId(requestId),
+  });
+
+  return request;
+};

@@ -1,18 +1,24 @@
+
 "use client";
 
 import { useSession } from "@/lib/auth-client";
-import { EditDonationRequestView, DonationRequestDetailsView } from "@/components/dashboard/RequestViews";
+import {
+  EditDonationRequestView,
+  DonationRequestDetailsView,
+} from "@/components/dashboard/RequestViews";
 import RoleGuardMessage from "@/components/dashboard/RoleGuardMessage";
 
+// Donor: View own donation request
 export const DonorRequestDetailsPage = ({ requestId }) => {
   const { data: session, isPending } = useSession();
-  const role = (session?.user?.role || "DONOR").toUpperCase();
+
+  const role = (session?.user?.role || "").toUpperCase();
 
   if (isPending) {
     return <p className="p-6 text-gray-500">Loading...</p>;
   }
 
-  if (session?.user && role !== "DONOR") {
+  if (role !== "DONOR") {
     return (
       <RoleGuardMessage
         title="Donor access only"
@@ -31,15 +37,17 @@ export const DonorRequestDetailsPage = ({ requestId }) => {
   );
 };
 
+// Donor: Edit own donation request
 export const DonorEditRequestPage = ({ requestId }) => {
   const { data: session, isPending } = useSession();
-  const role = (session?.user?.role || "DONOR").toUpperCase();
+
+  const role = (session?.user?.role || "").toUpperCase();
 
   if (isPending) {
     return <p className="p-6 text-gray-500">Loading...</p>;
   }
 
-  if (session?.user && role !== "DONOR") {
+  if (role !== "DONOR") {
     return (
       <RoleGuardMessage
         title="Donor access only"
@@ -57,8 +65,10 @@ export const DonorEditRequestPage = ({ requestId }) => {
   );
 };
 
+// Admin and Volunteer: View all donation requests
 export const AllRequestDetailsPage = ({ requestId }) => {
   const { data: session, isPending } = useSession();
+
   const role = (session?.user?.role || "").toUpperCase();
 
   if (isPending) {
@@ -79,6 +89,7 @@ export const AllRequestDetailsPage = ({ requestId }) => {
       requestId={requestId}
       backHref="/dashboard/all-blood-donation-request"
       backLabel="Back to All Blood Donation Requests"
+      role={role}
       editBasePath={
         role === "ADMIN"
           ? "/dashboard/all-blood-donation-request/edit"
@@ -88,8 +99,10 @@ export const AllRequestDetailsPage = ({ requestId }) => {
   );
 };
 
+// Admin: Edit donation request
 export const AdminEditRequestPage = ({ requestId }) => {
   const { data: session, isPending } = useSession();
+
   const role = (session?.user?.role || "").toUpperCase();
 
   if (isPending) {

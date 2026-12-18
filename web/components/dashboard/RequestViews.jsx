@@ -9,6 +9,8 @@ import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import DonationRequestForm from "@/components/dashboard/DonationRequestForm";
 import DonationRequestDetails from "@/components/dashboard/DonationRequestDetails";
 
+const API_URL = "http://localhost:5000/api/donations";
+
 const NotFoundCard = ({ backHref, backLabel }) => (
   <div className="rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
     <FileQuestion className="mx-auto mb-4 h-12 w-12 text-gray-400" />
@@ -52,7 +54,8 @@ const RequestError = ({ message, onRetry }) => (
   </div>
 );
 
-const useDonationRequest = (requestId) => {
+// Fetch donation request
+const useDonationRequest = (requestId, role = "DONOR") => {
   const [request, setRequest] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,21 +68,27 @@ const useDonationRequest = (requestId) => {
       try {
         setLoading(true);
         setError("");
+        setRequest(null);
 
         const token = sessionStorage.getItem("accessToken");
 
         if (!token) {
-          throw new Error("Authentication token not found. Please login again.");
+          throw new Error(
+            "Authentication token not found. Please login again."
+          );
         }
 
-        const response = await fetch(
-          `http://localhost:5000/api/donations/${requestId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        // Admin and Volunteer use the all-request details endpoint
+        const endpoint =
+          role === "ADMIN" || role === "VOLUNTEER"
+            ? `${API_URL}/all-requests/${requestId}`
+            : `${API_URL}/${requestId}`;
+
+        const response = await fetch(endpoint, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         const data = await response.json();
 
@@ -113,7 +122,7 @@ const useDonationRequest = (requestId) => {
     return () => {
       isMounted = false;
     };
-  }, [requestId, retryCount]);
+  }, [requestId, role, retryCount]);
 
   const retry = () => {
     setRetryCount((prev) => prev + 1);
@@ -133,7 +142,7 @@ export const EditDonationRequestView = ({
   backLabel = "Back to My Donation Requests",
 }) => {
   const { request, loading, error, retry } =
-    useDonationRequest(requestId);
+    useDonationRequest(requestId, "DONOR");
 
   return (
     <div className="space-y-6">
@@ -160,9 +169,10 @@ export const DonationRequestDetailsView = ({
   backHref = "/dashboard/my-donation-requests",
   backLabel = "Back to My Donation Requests",
   editBasePath = null,
+  role = "DONOR",
 }) => {
   const { request, loading, error, retry } =
-    useDonationRequest(requestId);
+    useDonationRequest(requestId, role);
 
   if (loading) {
     return <RequestLoading />;

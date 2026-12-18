@@ -6,7 +6,8 @@ import {
   getDonationById,
   updateMyDonation,
   getAllDonations,
-  updateDonationStatus
+  updateDonationStatus,
+  getDonationByIdForStaff,
 } from "./donation.service.js";
 
 
@@ -440,6 +441,45 @@ export const updateDonationRequestStatus = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to update donation request status.",
+    });
+  }
+};
+// Get single donation request (Admin and Volunteer)
+export const getDonationRequestByIdForStaff = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request ID.",
+      });
+    }
+
+    const request = await getDonationByIdForStaff(id);
+
+    if (!request) {
+      return res.status(404).json({
+        success: false,
+        message: "Donation request not found.",
+      });
+    }
+
+    const { _id, ...requestData } = request;
+
+    return res.status(200).json({
+      success: true,
+      request: {
+        ...requestData,
+        id: _id.toString(),
+      },
+    });
+  } catch (error) {
+    console.error("Get donation request details error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch donation request.",
     });
   }
 };
