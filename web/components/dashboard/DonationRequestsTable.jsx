@@ -32,13 +32,13 @@ import {
 } from "@/components/ui/select";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 
 import { DonationStatusBadge } from "@/components/dashboard/StatusBadge";
@@ -90,13 +90,16 @@ const DonationRequestsTable = ({
 }) => {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [page, setPage] = useState(1);
+
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [statusTarget, setStatusTarget] = useState(null);
+
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   const isDonor = role === "DONOR";
   const isAdmin = role === "ADMIN";
   const isVolunteer = role === "VOLUNTEER";
 
-  // Volunteers can only use these statuses
   const volunteerStatuses = ["PENDING", "INPROGRESS"];
 
   const filteredRequests =
@@ -121,18 +124,38 @@ const DonationRequestsTable = ({
     setPage(1);
   };
 
-  // Update donation status
-  const handleStatusUpdate = async (request, newStatus) => {
+  // Open status confirmation dialog
+  const handleStatusUpdate = (request, newStatus) => {
     if (newStatus === request.status) return;
 
+    setStatusTarget({
+      request,
+      newStatus,
+    });
+  };
+
+  // Confirm status update
+  const confirmStatusUpdate = async () => {
+    if (!statusTarget || isUpdatingStatus) return;
+
+    const { request, newStatus } = statusTarget;
+
     try {
+      setIsUpdatingStatus(true);
+
       await onStatusChange?.(request.id, newStatus);
 
       toast.success(
         `Status updated to ${STATUS_LABELS[newStatus]}.`
       );
+
+      setStatusTarget(null);
     } catch (error) {
-      toast.error(error.message || "Failed to update status.");
+      toast.error(
+        error.message || "Failed to update donation status."
+      );
+    } finally {
+      setIsUpdatingStatus(false);
     }
   };
 
@@ -475,6 +498,59 @@ const DonationRequestsTable = ({
           </div>
         </>
       )}
+
+      {/* Status confirmation dialog */}
+      <AlertDialog
+        open={Boolean(statusTarget)}
+        onOpenChange={(open) => {
+          if (!open && !isUpdatingStatus) {
+            setStatusTarget(null);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Confirm status update?
+            </AlertDialogTitle>
+
+            <AlertDialogDescription>
+              Are you sure you want to change the status of{" "}
+              <span className="font-semibold text-[#252525]">
+                {statusTarget?.request?.recipientName}
+              </span>{" "}
+              from{" "}
+              <span className="font-semibold">
+                {statusTarget?.request?.status
+                  ? STATUS_LABELS[statusTarget.request.status]
+                  : ""}
+              </span>{" "}
+              to{" "}
+              <span className="font-semibold text-[#7F1D1D]">
+                {statusTarget?.newStatus
+                  ? STATUS_LABELS[statusTarget.newStatus]
+                  : ""}
+              </span>
+              ?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isUpdatingStatus}>
+              Cancel
+            </AlertDialogCancel>
+
+            <Button
+              type="button"
+              disabled={isUpdatingStatus}
+              onClick={confirmStatusUpdate}
+              className="bg-[#7F1D1D] text-white hover:bg-[#651717]"
+            >
+              {isUpdatingStatus ? "Updating..." : "Confirm"}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Delete confirmation dialog */}
       <AlertDialog
