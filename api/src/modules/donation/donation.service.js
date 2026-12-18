@@ -22,7 +22,6 @@ export const getMyDonations = async (requesterId) => {
 
   return requests;
 };
-
 //Delete donor's own donation request
 export const deleteMyDonation = async (requestId, requesterId) => {
   const result = await db.collection("donationRequests").deleteOne({
@@ -41,7 +40,6 @@ export const getDonationById = async (requestId, requesterId) => {
 
   return request;
 };
-
 // Update donor's own donation request
 export const updateMyDonation = async (
   requestId,
@@ -73,7 +71,16 @@ export const getAllDonations = async () => {
 
   return requests;
 };
+// Get public pending donation requests
+export const getPublicDonations = async () => {
+  const requests = await db
+    .collection("donationRequests")
+    .find({ status: "PENDING" })
+    .sort({ createdAt: -1 })
+    .toArray();
 
+  return requests;
+};
 // Update donation request status
 export const updateDonationStatus = async (requestId, status) => {
   const result = await db.collection("donationRequests").updateOne(
@@ -126,11 +133,22 @@ export const deleteDonationByAdmin = async (requestId) => {
   return result;
 };
 // Donor updates own INPROGRESS request to DONE or CANCELED
+
 export const updateMyDonationStatus = async (
   requestId,
   requesterId,
   status
 ) => {
+  const updateFields = {
+    status,
+    updatedAt: new Date(),
+  };
+
+  // Reset donor when requester cancels the donation
+  if (status === "PENDING") {
+    updateFields.donorId = null;
+  }
+
   const result = await db.collection("donationRequests").updateOne(
     {
       _id: new ObjectId(requestId),
@@ -138,8 +156,25 @@ export const updateMyDonationStatus = async (
       status: "INPROGRESS",
     },
     {
+      $set: updateFields,
+    }
+  );
+
+  return result;
+};
+
+// Another donor accepts a pending donation request
+export const acceptDonationRequest = async (requestId, donorId) => {
+  const result = await db.collection("donationRequests").updateOne(
+    {
+      _id: new ObjectId(requestId),
+      status: "PENDING",
+      requesterId: { $ne: donorId },
+    },
+    {
       $set: {
-        status,
+        status: "INPROGRESS",
+        donorId,
         updatedAt: new Date(),
       },
     }

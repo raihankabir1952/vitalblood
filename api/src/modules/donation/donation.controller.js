@@ -11,6 +11,8 @@ import {
   updateDonationByAdmin,
   deleteDonationByAdmin,
   updateMyDonationStatus,
+  acceptDonationRequest,
+  getPublicDonations,
 } from "./donation.service.js";
 
 
@@ -632,7 +634,7 @@ export const deleteDonationRequestByAdmin = async (req, res) => {
     });
   }
 };
-// Donor updates own donation request status
+// Request creator updates their own donation request status
 export const updateMyDonationRequestStatus = async (req, res) => {
   try {
     const { id } = req.params;
@@ -645,10 +647,10 @@ export const updateMyDonationRequestStatus = async (req, res) => {
       });
     }
 
-    if (!["DONE", "CANCELED"].includes(status)) {
+    if (!["DONE", "PENDING"].includes(status)) {
       return res.status(400).json({
         success: false,
-        message: "Donors can only update status to DONE or CANCELED.",
+        message: "You can only mark the request as DONE or PENDING.",
       });
     }
 
@@ -667,14 +669,72 @@ export const updateMyDonationRequestStatus = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Donation request status updated successfully.",
+      message:
+        status === "DONE"
+          ? "Donation completed successfully."
+          : "Donation request is now available again.",
     });
   } catch (error) {
-    console.error("Donor update donation status error:", error);
+    console.error("Update my donation status error:", error);
 
     return res.status(500).json({
       success: false,
       message: "Failed to update donation request status.",
+    });
+  }
+};
+// Donor accepts another person's donation request
+export const acceptDonationRequestByDonor = async (req, res) => {
+  console.log("Request ID:", req.params.id);
+  console.log("Donor ID:", req.user.id);
+  try {
+    const { id } = req.params;
+
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request ID.",
+      });
+    }
+
+    const result = await acceptDonationRequest(id, req.user.id);
+
+    if (result.matchedCount === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "This request is no longer available.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "You have accepted this donation request.",
+    });
+  } catch (error) {
+    console.error("Accept donation request error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to accept donation request.",
+    });
+  }
+};
+// Get public pending donation requests
+export const getPublicDonationRequests = async (req, res) => {
+  try {
+    const requests = await getPublicDonations();
+
+    return res.status(200).json({
+      success: true,
+      message: "Public donation requests fetched successfully.",
+      requests,
+    });
+  } catch (error) {
+    console.error("Get public donation requests error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch public donation requests.",
     });
   }
 };

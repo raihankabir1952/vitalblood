@@ -245,7 +245,7 @@ const DashboardContent = () => {
                               onClick={() =>
                                 setStatusTarget({
                                   id: request.id,
-                                  status: "CANCELED",
+                                  status: "PENDING",
                                 })
                               }
                             >

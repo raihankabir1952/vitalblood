@@ -18,10 +18,13 @@ import {
   updateDonationRequestByAdmin,
   deleteDonationRequestByAdmin,
   updateMyDonationRequestStatus,
+  acceptDonationRequestByDonor,
+  getPublicDonationRequests,
  } from "./donation.controller.js";
 
 const router = express.Router();
-
+// Public pending donation requests
+router.get("/public-requests", getPublicDonationRequests);
 //my donation request
 router.get(
   "/my-requests",
@@ -49,6 +52,13 @@ router.patch(
   verifyJWT,
   allowRoles("DONOR"),
   updateMyDonationRequestStatus
+);
+// Accept a donation request (Donor only)
+router.patch(
+  "/:id/accept",
+  verifyJWT,
+  allowRoles("DONOR"),
+  acceptDonationRequestByDonor
 );
 // Update donation request status (Admin and Volunteer)
 router.patch(
