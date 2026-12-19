@@ -20,6 +20,29 @@ import {
 
 const API_URL = "http://localhost:5000/api/donations";
 
+// Pick a greeting using the user's local device time
+const getTimeBasedGreeting = () => {
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 12) {
+    return "Good Morning! ☀️";
+  }
+
+  if (hour >= 12 && hour < 17) {
+    return "Good Afternoon! 🌤️";
+  }
+
+  if (hour >= 17 && hour < 21) {
+    return "Good Evening! 🌆";
+  }
+
+  if (hour >=21 && 23){
+    return "✨ The world is quiet, but kindness never sleeps."
+  }
+
+  return "🌙 Hello, Night Owl!";
+};
+
 const DashboardContent = () => {
   const { data: session, isPending } = useSession();
 
@@ -27,10 +50,21 @@ const DashboardContent = () => {
   const role = (user?.role || "DONOR").toUpperCase();
   const showStats = role === "ADMIN" || role === "VOLUNTEER";
 
+  const [greeting, setGreeting] = useState("Welcome");
   const [requests, setRequests] = useState([]);
   const [loadingRequests, setLoadingRequests] = useState(true);
   const [statusTarget, setStatusTarget] = useState(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
+
+  // Set the greeting after mount so server and client HTML match.
+  // The timer lets the first render finish before updating the greeting.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setGreeting(getTimeBasedGreeting());
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   // Fetch donor's recent donation requests
   useEffect(() => {
@@ -138,8 +172,12 @@ const DashboardContent = () => {
       {/* Welcome Section */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-[#7F1D1D]">
-          Welcome, {user?.name || "Donor"}!
+          {greeting}
         </h1>
+
+        <p className="mt-1 text-lg font-semibold text-[#252525]">
+          {user?.name || "Donor"}
+        </p>
 
         <div className="mt-3 flex items-center gap-2">
           <span className="text-sm font-medium text-gray-600">
@@ -152,7 +190,7 @@ const DashboardContent = () => {
         </div>
 
         <p className="mt-2 text-gray-600">
-          Manage your blood donation activities from here.
+          Welcome back to VitalBlood. Every drop counts. ❤️
         </p>
       </div>
 
