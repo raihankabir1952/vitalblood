@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import {
   MoreVertical,
@@ -44,7 +45,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-import { mockUsers } from "@/data/mock-users";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 const FILTERS = [
   { label: "All", value: "ALL" },
@@ -87,7 +89,7 @@ const ACTION_CONFIG = {
   },
 };
 
-// Return a valid image URL only when the saved image is a usable http(s) URL
+// Validate image URL
 const getValidImageUrl = (image) => {
   if (typeof image !== "string") return "";
 
@@ -108,7 +110,7 @@ const getValidImageUrl = (image) => {
   return "";
 };
 
-// Return the uppercase first letter of the user's name
+// Get first letter of user's name
 const getAvatarFallback = (name) => {
   if (typeof name !== "string") return "U";
 
@@ -121,10 +123,56 @@ const AllUsersPage = () => {
   const { data: session, isPending } = useSession();
   const role = (session?.user?.role || "").toUpperCase();
 
-  // Temporary local state for UI demonstration only
-  const [users, setUsers] = useState(mockUsers);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [pendingAction, setPendingAction] = useState(null);
+
+  // Fetch real users from backend
+  useEffect(() => {
+    if (isPending) return;
+
+    if (role !== "ADMIN") {
+      setLoading(false);
+      return;
+    }
+
+    const fetchUsers = async () => {
+      try {
+        const token = sessionStorage.getItem("accessToken");
+
+        if (!token) {
+          throw new Error("Please login again.");
+        }
+
+        const response = await fetch(`${API_URL}/users/all-users`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Failed to fetch users.");
+        }
+
+        const formattedUsers = data.users.map((user) => ({
+          ...user,
+          id: user._id?.toString(),
+        }));
+
+        setUsers(formattedUsers);
+      } catch (error) {
+        console.error("Fetch users error:", error);
+        toast.error(error.message || "Failed to fetch users.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUsers();
+  }, [isPending, role]);
 
   if (isPending) {
     return <p className="p-6 text-gray-500">Loading...</p>;
@@ -144,6 +192,7 @@ const AllUsersPage = () => {
       ? users
       : users.filter((user) => user.status === statusFilter);
 
+  // Demo action handler
   const confirmAction = () => {
     if (!pendingAction) return;
 
@@ -153,10 +202,22 @@ const AllUsersPage = () => {
       prev.map((item) => {
         if (item.id !== user.id) return item;
 
-        if (type === "BLOCK") return { ...item, status: "BLOCKED" };
-        if (type === "UNBLOCK") return { ...item, status: "ACTIVE" };
-        if (type === "MAKE_VOLUNTEER") return { ...item, role: "VOLUNTEER" };
-        if (type === "MAKE_ADMIN") return { ...item, role: "ADMIN" };
+        if (type === "BLOCK") {
+          return { ...item, status: "BLOCKED" };
+        }
+
+        if (type === "UNBLOCK") {
+          return { ...item, status: "ACTIVE" };
+        }
+
+        if (type === "MAKE_VOLUNTEER") {
+          return { ...item, role: "VOLUNTEER" };
+        }
+
+        if (type === "MAKE_ADMIN") {
+          return { ...item, role: "ADMIN" };
+        }
+
         return item;
       })
     );
@@ -165,7 +226,9 @@ const AllUsersPage = () => {
     setPendingAction(null);
   };
 
-  const config = pendingAction ? ACTION_CONFIG[pendingAction.type] : null;
+  const config = pendingAction
+    ? ACTION_CONFIG[pendingAction.type]
+    : null;
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -187,11 +250,10 @@ const AllUsersPage = () => {
                 key={filter.value}
                 type="button"
                 onClick={() => setStatusFilter(filter.value)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
-                  statusFilter === filter.value
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${statusFilter === filter.value
                     ? "border-[#7F1D1D] bg-[#7F1D1D] text-white"
                     : "border-[#7F1D1D]/20 bg-white text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
-                }`}
+                  }`}
               >
                 {filter.label}
               </button>
@@ -199,12 +261,16 @@ const AllUsersPage = () => {
           </div>
 
           <p className="text-sm text-gray-500">
-            {filteredUsers.length} user{filteredUsers.length === 1 ? "" : "s"}{" "}
-            found
+            {filteredUsers.length} user
+            {filteredUsers.length === 1 ? "" : "s"} found
           </p>
         </div>
 
-        {filteredUsers.length === 0 ? (
+        {loading ? (
+          <div className="p-10 text-center text-sm text-gray-500">
+            Loading users...
+          </div>
+        ) : filteredUsers.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#7F1D1D]/10 text-[#7F1D1D]">
               <Users className="h-8 w-8" />
@@ -219,136 +285,137 @@ const AllUsersPage = () => {
             </p>
           </div>
         ) : (
-          <Table className="min-w-[850px]">
-            <TableHeader>
-              <TableRow className="bg-[#F5F0E8]/60 hover:bg-[#F5F0E8]/60">
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
-                  User Avatar
-                </TableHead>
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
-                  User Name
-                </TableHead>
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
-                  User Email
-                </TableHead>
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
-                  User Role
-                </TableHead>
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
-                  User Status
-                </TableHead>
-                <TableHead className="px-4 text-right font-semibold text-[#7F1D1D]">
-                  Actions
-                </TableHead>
-              </TableRow>
-            </TableHeader>
+          <div className="overflow-x-auto">
+            <Table className="min-w-[850px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="px-4">User</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
 
-            <TableBody>
-              {filteredUsers.map((user) => {
-                const isActive = user.status === "ACTIVE";
-                const isAdmin = user.role === "ADMIN";
-                const imageUrl = getValidImageUrl(user.image);
-                const fallbackLetter = getAvatarFallback(user.name);
+              <TableBody>
+                {filteredUsers.map((user) => {
+                  const isActive = user.status === "ACTIVE";
+                  const isAdmin = user.role === "ADMIN";
+                  const imageUrl = getValidImageUrl(user.image);
+                  const fallbackLetter = getAvatarFallback(user.name);
 
-                return (
-                  <TableRow key={user.id}>
-                    <TableCell className="px-4 py-3">
-                      <Avatar size="lg" className="ring-2 ring-[#7F1D1D]/10">
-                        {imageUrl && (
-                          <AvatarImage src={imageUrl} alt={user.name} />
-                        )}
-                        <AvatarFallback className="bg-[#7F1D1D] font-semibold text-white">
-                          {fallbackLetter}
-                        </AvatarFallback>
-                      </Avatar>
-                    </TableCell>
-
-                    <TableCell className="px-4 py-3 font-semibold text-[#252525]">
-                      {user.name}
-                    </TableCell>
-
-                    <TableCell className="px-4 py-3 text-gray-600">
-                      {user.email}
-                    </TableCell>
-
-                    <TableCell className="px-4 py-3">
-                      <RoleBadge role={user.role} />
-                    </TableCell>
-
-                    <TableCell className="px-4 py-3">
-                      <UserStatusBadge status={user.status} />
-                    </TableCell>
-
-                    <TableCell className="px-4 py-3 text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          aria-label={`Actions for ${user.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#7F1D1D] transition hover:bg-[#7F1D1D]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7F1D1D]/30"
-                        >
-                          <MoreVertical className="h-4 w-4" />
-                        </DropdownMenuTrigger>
-
-                        <DropdownMenuContent align="end" className="min-w-44">
-                          <DropdownMenuGroup>
-                            <DropdownMenuLabel>
-                              Manage {user.name.split(" ")[0]}
-                            </DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-
-                            {isActive ? (
-                              <DropdownMenuItem
-                                variant="destructive"
-                                onClick={() =>
-                                  setPendingAction({ type: "BLOCK", user })
-                                }
-                              >
-                                <Ban />
-                                Block User
-                              </DropdownMenuItem>
-                            ) : (
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  setPendingAction({ type: "UNBLOCK", user })
-                                }
-                              >
-                                <CheckCircle2 />
-                                Unblock User
-                              </DropdownMenuItem>
+                  return (
+                    <TableRow key={user.id}>
+                      <TableCell className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <Avatar
+                            size="lg"
+                            className="ring-2 ring-[#7F1D1D]/10"
+                          >
+                            {imageUrl && (
+                              <AvatarImage
+                                src={imageUrl}
+                                alt={user.name || "User"}
+                              />
                             )}
 
-                            {user.role === "DONOR" && (
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  setPendingAction({
-                                    type: "MAKE_VOLUNTEER",
-                                    user,
-                                  })
-                                }
-                              >
-                                <HeartHandshake />
-                                Make Volunteer
-                              </DropdownMenuItem>
-                            )}
+                            <AvatarFallback className="bg-[#7F1D1D] font-semibold text-white">
+                              {fallbackLetter}
+                            </AvatarFallback>
+                          </Avatar>
 
-                            {!isAdmin && (
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  setPendingAction({ type: "MAKE_ADMIN", user })
-                                }
-                              >
-                                <ShieldCheck />
-                                Make Admin
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuGroup>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+                          <span className="font-medium text-[#252525]">
+                            {user.name || "Unknown User"}
+                          </span>
+                        </div>
+                      </TableCell>
+
+                      <TableCell className="text-gray-600">
+                        {user.email || "N/A"}
+                      </TableCell>
+
+                      <TableCell>
+                        <RoleBadge role={user.role} />
+                      </TableCell>
+
+                      <TableCell>
+                        <UserStatusBadge status={user.status} />
+                      </TableCell>
+
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-[#7F1D1D]"
+                            aria-label={`Actions for ${user.name}`}
+                          >
+                            <MoreVertical className="h-5 w-5" />
+                          </DropdownMenuTrigger>
+
+                          <DropdownMenuContent align="end" className="w-52">
+                            <DropdownMenuGroup>
+                              <DropdownMenuLabel>
+                                Manage User
+                              </DropdownMenuLabel>
+
+                              <DropdownMenuSeparator />
+
+                              {!isAdmin && (
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    setPendingAction({
+                                      type: isActive ? "BLOCK" : "UNBLOCK",
+                                      user,
+                                    })
+                                  }
+                                >
+                                  {isActive ? (
+                                    <Ban className="mr-2 h-4 w-4" />
+                                  ) : (
+                                    <CheckCircle2 className="mr-2 h-4 w-4" />
+                                  )}
+
+                                  {isActive ? "Block User" : "Unblock User"}
+                                </DropdownMenuItem>
+                              )}
+
+                              {user.role === "DONOR" && (
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    setPendingAction({
+                                      type: "MAKE_VOLUNTEER",
+                                      user,
+                                    })
+                                  }
+                                >
+                                  <HeartHandshake className="mr-2 h-4 w-4" />
+                                  Make Volunteer
+                                </DropdownMenuItem>
+                              )}
+
+                              {(user.role === "DONOR" ||
+                                user.role === "VOLUNTEER") && (
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      setPendingAction({
+                                        type: "MAKE_ADMIN",
+                                        user,
+                                      })
+                                    }
+                                  >
+                                    <ShieldCheck className="mr-2 h-4 w-4" />
+                                    Make Admin
+                                  </DropdownMenuItem>
+                                )}
+                            </DropdownMenuGroup>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
         )}
 
         <div className="border-t border-[#7F1D1D]/10 px-4 py-3">
@@ -376,6 +443,7 @@ const AllUsersPage = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{config?.title}</AlertDialogTitle>
+
             <AlertDialogDescription>
               <span className="font-semibold text-[#252525]">
                 {pendingAction?.user?.name}
@@ -386,6 +454,7 @@ const AllUsersPage = () => {
 
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
+
             <AlertDialogAction
               onClick={confirmAction}
               className={config?.confirmClass}

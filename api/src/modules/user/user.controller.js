@@ -2,6 +2,7 @@
 import {
   getUserProfile,
   updateUserProfile,
+  getAllUsers,
 } from "./user.service.js";
 
 const VALID_BLOOD_GROUPS = [
@@ -105,6 +106,25 @@ export const updateProfile = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to update profile.",
+    });
+  }
+};
+// Get all users for admin
+export const getAllUsersData = async (req, res) => {
+  try {
+    const users = await getAllUsers();
+
+    return res.status(200).json({
+      success: true,
+      message: "Users fetched successfully.",
+      users,
+    });
+  } catch (error) {
+    console.error("Get all users error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch users.",
     });
   }
 };

@@ -45,3 +45,23 @@ export const updateUserProfile = async (userId, updateData) => {
 
   return result;
 };
+// Get all users for admin
+export const getAllUsers = async () => {
+  const users = await db
+    .collection("user")
+    .find(
+      {},
+      {
+        projection: {
+          name: 1,
+          email: 1,
+          image: 1,
+          role: 1,
+          status: 1,
+        },
+      }
+    )
+    .toArray();
+
+  return users;
+};
