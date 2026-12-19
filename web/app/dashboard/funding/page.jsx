@@ -1,0 +1,339 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { useSession } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+const API_URL = "http://localhost:5000/api/funding";
+
+// Format BDT amount
+const formatAmount = (amount) => {
+  return `৳${Number(amount || 0).toLocaleString("en-BD")}`;
+};
+
+// Format funding date
+const formatDate = (date) => {
+  return new Date(date).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+// Reusable funding table
+const FundingTable = ({ fundings, emptyMessage }) => {
+  if (!fundings.length) {
+    return (
+      <div className="py-10 text-center text-gray-500">
+        {emptyMessage}
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[650px] text-left">
+        <thead>
+          <tr className="border-b border-gray-200 bg-[#F5F0E8] text-sm text-gray-700">
+            <th className="px-4 py-3 font-semibold">User Name</th>
+            <th className="px-4 py-3 font-semibold">Email</th>
+            <th className="px-4 py-3 font-semibold">Amount</th>
+            <th className="px-4 py-3 font-semibold">Funding Date</th>
+            <th className="px-4 py-3 font-semibold">Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {fundings.map((funding) => (
+            <tr
+              key={funding._id}
+              className="border-b border-gray-100 text-sm text-gray-700 last:border-0 hover:bg-gray-50"
+            >
+              <td className="px-4 py-4 font-medium text-gray-900">
+                {funding.userName}
+              </td>
+
+              <td className="px-4 py-4">
+                {funding.userEmail || "Not Available"}
+              </td>
+
+              <td className="px-4 py-4 font-semibold text-[#7F1D1D]">
+                {formatAmount(funding.amount)}
+              </td>
+
+              <td className="px-4 py-4">
+                {formatDate(funding.createdAt)}
+              </td>
+
+              <td className="px-4 py-4">
+                <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                  {funding.paymentStatus}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+const FundingPage = () => {
+  const { data: session, isPending } = useSession();
+
+  const [fundings, setFundings] = useState([]);
+  const [myFundings, setMyFundings] = useState([]);
+
+  const [totalFunds, setTotalFunds] = useState(0);
+  const [myTotalFunds, setMyTotalFunds] = useState(0);
+
+  const [amount, setAmount] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [paying, setPaying] = useState(false);
+
+  const user = session?.user;
+
+  // Fetch all funding records and personal history
+  useEffect(() => {
+    if (isPending) return;
+
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+
+    const fetchFundingData = async () => {
+      try {
+        const token = sessionStorage.getItem("accessToken");
+
+        if (!token) {
+          toast.error("Please login again.");
+          return;
+        }
+
+        const response = await fetch(API_URL, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Failed to load funding data."
+          );
+        }
+
+        setFundings(result.data.allFundings || []);
+        setMyFundings(result.data.myFundings || []);
+        setTotalFunds(result.data.totalFunds || 0);
+        setMyTotalFunds(result.data.myTotalFunds || 0);
+      } catch (error) {
+        console.error("Funding fetch error:", error);
+        toast.error(error.message || "Failed to load funding data.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFundingData();
+  }, [isPending, user?.id]);
+
+  // Create Stripe Checkout Session
+  const handleGiveFund = async (event) => {
+    event.preventDefault();
+
+    const fundingAmount = Number(amount);
+
+    if (!Number.isInteger(fundingAmount) || fundingAmount <= 0) {
+      toast.error("Please enter a valid funding amount.");
+      return;
+    }
+
+    setPaying(true);
+
+    try {
+      const token = sessionStorage.getItem("accessToken");
+
+      if (!token) {
+        throw new Error("Please login again.");
+      }
+
+      const response = await fetch(
+        `${API_URL}/create-checkout-session`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            amount: fundingAmount,
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Failed to create checkout session."
+        );
+      }
+
+      if (!result.url) {
+        throw new Error("Stripe Checkout URL not found.");
+      }
+
+      // Redirect to Stripe Checkout
+      window.location.href = result.url;
+    } catch (error) {
+      console.error("Funding payment error:", error);
+      toast.error(error.message || "Payment initialization failed.");
+      setPaying(false);
+    }
+  };
+
+  if (isPending || loading) {
+    return (
+      <div className="min-h-screen bg-[#F5F0E8] p-6 md:p-10">
+        <p className="text-gray-500">Loading funding data...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F5F0E8] p-6 md:p-10">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-[#7F1D1D]">
+          Funding
+        </h1>
+
+        <p className="mt-2 text-gray-600">
+          Support VitalBlood and help save lives.
+        </p>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="mb-8 grid gap-5 md:grid-cols-2">
+        <div className="rounded-xl border border-[#7F1D1D]/10 bg-white p-6 shadow-sm">
+          <p className="text-sm font-medium text-gray-500">
+            Total Funds
+          </p>
+
+          <h2 className="mt-2 text-3xl font-bold text-[#7F1D1D]">
+            {formatAmount(totalFunds)}
+          </h2>
+
+          <p className="mt-2 text-sm text-gray-500">
+            Total successful funding from all users.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#7F1D1D]/10 bg-white p-6 shadow-sm">
+          <p className="text-sm font-medium text-gray-500">
+            My Total Funds
+          </p>
+
+          <h2 className="mt-2 text-3xl font-bold text-green-700">
+            {formatAmount(myTotalFunds)}
+          </h2>
+
+          <p className="mt-2 text-sm text-gray-500">
+            Your total successful funding.
+          </p>
+        </div>
+      </div>
+
+      {/* Give Fund */}
+      <section className="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-6">
+        <div className="mb-5">
+          <h2 className="text-xl font-bold text-[#7F1D1D]">
+            Give Fund
+          </h2>
+
+          <p className="mt-1 text-sm text-gray-500">
+            Enter an amount to support our organization.
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleGiveFund}
+          className="flex flex-col gap-4 sm:flex-row sm:items-end"
+        >
+          <div className="w-full sm:max-w-sm">
+            <label
+              htmlFor="fundingAmount"
+              className="mb-2 block text-sm font-medium text-gray-700"
+            >
+              Funding Amount (BDT)
+            </label>
+
+            <Input
+              id="fundingAmount"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="Enter amount"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+              disabled={paying}
+              required
+            />
+          </div>
+
+          <Button
+            type="submit"
+            disabled={paying || !amount}
+            className="bg-[#7F1D1D] text-white hover:bg-[#991B1B]"
+          >
+            {paying ? "Redirecting..." : "Give Fund"}
+          </Button>
+        </form>
+      </section>
+
+      {/* All Funding History */}
+      <section className="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-6">
+        <div className="mb-5">
+          <h2 className="text-xl font-bold text-[#7F1D1D]">
+            All Funding History
+          </h2>
+
+          <p className="mt-1 text-sm text-gray-500">
+            Successful funding records from all users.
+          </p>
+        </div>
+
+        <FundingTable
+          fundings={fundings}
+          emptyMessage="No funding records found."
+        />
+      </section>
+
+      {/* My Funding History */}
+      <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-6">
+        <div className="mb-5">
+          <h2 className="text-xl font-bold text-[#7F1D1D]">
+            My Funding History
+          </h2>
+
+          <p className="mt-1 text-sm text-gray-500">
+            Your personal funding records.
+          </p>
+        </div>
+
+        <FundingTable
+          fundings={myFundings}
+          emptyMessage="You have not made any funding yet."
+        />
+      </section>
+    </div>
+  );
+};
+
+export default FundingPage;

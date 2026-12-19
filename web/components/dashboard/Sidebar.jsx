@@ -12,6 +12,7 @@ import {
     Users,
     LogOut,
     Menu,
+    Wallet,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,11 @@ const ROLE_MENUS = {
             href: "/donation-requests",
             icon: HeartHandshake,
         },
+        {
+            name: "Funding",
+            href: "/dashboard/funding",
+            icon: Wallet,
+        },
         { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
 
     ],
@@ -57,12 +63,17 @@ const ROLE_MENUS = {
             href: "/donation-requests",
             icon: HeartHandshake,
         },
-        { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
         {
             name: "All Blood Donation Requests",
             href: "/dashboard/all-blood-donation-request",
             icon: HeartHandshake,
         },
+        {
+            name: "Funding",
+            href: "/dashboard/funding",
+            icon: Wallet,
+        },
+        { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
     ],
 
     ADMIN: [
@@ -77,6 +88,11 @@ const ROLE_MENUS = {
             name: "All Blood Donation Requests",
             href: "/dashboard/all-blood-donation-request",
             icon: HeartHandshake,
+        },
+        {
+            name: "Funding",
+            href: "/dashboard/funding",
+            icon: Wallet,
         },
         { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
     ],

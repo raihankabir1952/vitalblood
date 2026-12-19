@@ -1,34 +1,83 @@
-import { Users, Wallet, HeartHandshake } from "lucide-react";
 
-// Static placeholder numbers for now. API integration will come later.
-const stats = [
-  {
-    title: "Total Users",
-    value: "1,248",
-    description: "Registered users on the platform",
-    icon: Users,
-    iconBox: "bg-[#7F1D1D]/10 text-[#7F1D1D]",
-  },
-  {
-    title: "Total Funding",
-    value: "৳ 2,50,000",
-    description: "Funds collected for blood donation",
-    icon: Wallet,
-    iconBox: "bg-[#DC2626]/10 text-[#DC2626]",
-  },
-  {
-    title: "Total Blood Donation Requests",
-    value: "356",
-    description: "Requests created across the platform",
-    icon: HeartHandshake,
-    iconBox: "bg-amber-100 text-amber-800",
-  },
-];
+"use client";
+
+import { useEffect, useState } from "react";
+import { Users, Wallet, HeartHandshake } from "lucide-react";
+import { toast } from "sonner";
+
+const API_URL = "http://localhost:5000/api/statistics";
 
 const StatCards = () => {
+  const [stats, setStats] = useState({
+    totalUsers: 0,
+    totalRequests: 0,
+    totalFunds: 0,
+  });
+
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStatistics = async () => {
+      try {
+        const token = sessionStorage.getItem("accessToken");
+
+        const response = await fetch(API_URL, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.message || "Failed to fetch statistics."
+          );
+        }
+
+        setStats({
+          totalUsers: data.data.totalUsers || 0,
+          totalRequests: data.data.totalRequests || 0,
+          totalFunds: data.data.totalFunds || 0,
+        });
+      } catch (error) {
+        console.error("Statistics fetch error:", error);
+        toast.error(error.message || "Failed to load statistics.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStatistics();
+  }, []);
+
+  const statCards = [
+    {
+      title: "Total Users",
+      value: stats.totalUsers.toLocaleString("en-BD"),
+      description: "Registered active users on the platform",
+      icon: Users,
+      iconBox: "bg-[#7F1D1D]/10 text-[#7F1D1D]",
+    },
+    {
+      title: "Total Funding",
+      value: `৳ ${stats.totalFunds.toLocaleString("en-BD")}`,
+      description: "Successful funds collected",
+      icon: Wallet,
+      iconBox: "bg-[#DC2626]/10 text-[#DC2626]",
+    },
+    {
+      title: "Total Blood Donation Requests",
+      value: stats.totalRequests.toLocaleString("en-BD"),
+      description: "Requests created across the platform",
+      icon: HeartHandshake,
+      iconBox: "bg-amber-100 text-amber-800",
+    },
+  ];
+
   return (
     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      {stats.map((stat) => {
+      {statCards.map((stat) => {
         const Icon = stat.icon;
 
         return (
@@ -41,8 +90,9 @@ const StatCards = () => {
                 <p className="text-sm font-medium text-gray-600">
                   {stat.title}
                 </p>
+
                 <p className="mt-2 text-3xl font-bold text-[#7F1D1D]">
-                  {stat.value}
+                  {loading ? "..." : stat.value}
                 </p>
               </div>
 
@@ -53,7 +103,9 @@ const StatCards = () => {
               </div>
             </div>
 
-            <p className="mt-4 text-xs text-gray-500">{stat.description}</p>
+            <p className="mt-4 text-xs text-gray-500">
+              {stat.description}
+            </p>
           </div>
         );
       })}
