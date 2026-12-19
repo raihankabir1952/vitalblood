@@ -21,24 +21,34 @@ const StatCards = () => {
       try {
         const token = sessionStorage.getItem("accessToken");
 
+        if (!token) {
+          throw new Error("Please login again.");
+        }
+
         const response = await fetch(API_URL, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
 
-        const data = await response.json();
+        const result = await response.json();
 
-        if (!response.ok || !data.success) {
+        if (!response.ok || !result.success) {
           throw new Error(
-            data.message || "Failed to fetch statistics."
+            result.message || "Failed to fetch statistics."
           );
         }
 
+        const statistics = result.statistics;
+
+        if (!statistics) {
+          throw new Error("Statistics data not found.");
+        }
+
         setStats({
-          totalUsers: data.data.totalUsers || 0,
-          totalRequests: data.data.totalRequests || 0,
-          totalFunds: data.data.totalFunds || 0,
+          totalUsers: statistics.totalUsers || 0,
+          totalRequests: statistics.totalRequests || 0,
+          totalFunds: statistics.totalFunds || 0,
         });
       } catch (error) {
         console.error("Statistics fetch error:", error);
