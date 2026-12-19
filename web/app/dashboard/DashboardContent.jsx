@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "@/lib/auth-client";
 import { toast } from "sonner";
 import StatCards from "@/components/dashboard/StatCards";
+import DashboardCharts from "@/components/dashboard/DashboardCharts";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -269,7 +270,12 @@ const DashboardContent = () => {
         )}
 
       {/* Admin and Volunteer Statistics */}
-      {showStats && <StatCards />}
+      {showStats && (
+        <>
+          <StatCards />
+          <DashboardCharts role={role} />
+        </>
+      )}
 
       {/* Status Confirmation Dialog */}
       <AlertDialog
