@@ -1,7 +1,7 @@
 
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
+import "dotenv/config";
 
 import { connectDB } from "./config/db.js";
 import { auth } from "./lib/auth.js";
@@ -15,9 +15,7 @@ import authRoutes from "./modules/auth/auth.route.js";
 import userRoutes from "./modules/user/user.route.js";
 import donationRoutes from "./modules/donation/donation.route.js";
 import statisticsRoutes from "./modules/statistics/statistics.routes.js";
-
-// Environment variables
-dotenv.config();
+import fundingRoutes from "./modules/funding/funding.route.js";
 
 // Express app
 const app = express();
@@ -52,6 +50,7 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/donations", donationRoutes);
+app.use("/api/funding", fundingRoutes);
 
 // Public statistics route
 app.use("/api/statistics", statisticsRoutes);
