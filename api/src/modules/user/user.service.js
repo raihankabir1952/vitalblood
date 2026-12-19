@@ -65,3 +65,18 @@ export const getAllUsers = async () => {
 
   return users;
 };
+
+// Update user status (Admin only)
+export const updateUserStatus = async (userId, status) => {
+  const result = await db.collection("user").updateOne(
+    { _id: new ObjectId(userId) },
+    {
+      $set: {
+        status,
+        updatedAt: new Date(),
+      },
+    }
+  );
+
+  return result;
+};

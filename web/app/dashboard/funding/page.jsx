@@ -95,22 +95,27 @@ const FundingPage = () => {
   const [paying, setPaying] = useState(false);
 
   const user = session?.user;
+  const userId = user?.id;
+  const isBlocked = (user?.status || "").toUpperCase() === "BLOCKED";
 
   // Fetch all funding records and personal history
   useEffect(() => {
     if (isPending) return;
 
-    if (!user) {
-      setLoading(false);
+    if (!userId) {
       return;
     }
+
+    let isMounted = true;
 
     const fetchFundingData = async () => {
       try {
         const token = sessionStorage.getItem("accessToken");
 
         if (!token) {
-          toast.error("Please login again.");
+          if (isMounted) {
+            toast.error("Please login again.");
+          }
           return;
         }
 
@@ -120,11 +125,22 @@ const FundingPage = () => {
           },
         });
 
-        const result = await response.json();
+        const result = await response.json().catch(() => null);
 
-        if (!response.ok || !result.success) {
+        if (!isMounted) return;
+
+        // Expected auth/authorization failures: show one toast, no console error.
+        if (response.status === 401 || response.status === 403) {
+          toast.error(
+            result?.message ||
+              "You do not have permission to view funding data."
+          );
+          return;
+        }
+
+        if (!response.ok || !result?.success) {
           throw new Error(
-            result.message || "Failed to load funding data."
+            result?.message || "Failed to load funding data."
           );
         }
 
@@ -133,20 +149,29 @@ const FundingPage = () => {
         setTotalFunds(result.data.totalFunds || 0);
         setMyTotalFunds(result.data.myTotalFunds || 0);
       } catch (error) {
+        if (!isMounted) return;
         console.error("Funding fetch error:", error);
         toast.error(error.message || "Failed to load funding data.");
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchFundingData();
-  }, [isPending, user?.id]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isPending, userId]);
 
   // Create Stripe Checkout Session
 
   const handleGiveFund = async (event) => {
     event.preventDefault();
+
+    if (isBlocked) return;
 
     const fundingAmount = Number(amount);
 
@@ -164,15 +189,16 @@ const FundingPage = () => {
       return;
     }
 
+    const token = sessionStorage.getItem("accessToken");
+
+    if (!token) {
+      toast.error("Please login again.");
+      return;
+    }
+
     setPaying(true);
 
     try {
-      const token = sessionStorage.getItem("accessToken");
-
-      if (!token) {
-        throw new Error("Please login again.");
-      }
-
       const response = await fetch(
         `${API_URL}/create-checkout-session`,
         {
@@ -187,11 +213,20 @@ const FundingPage = () => {
         }
       );
 
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
 
-      if (!response.ok || !result.success) {
+      // Expected auth/authorization failures: show one toast, no console error.
+      if (response.status === 401 || response.status === 403) {
+        toast.error(
+          result?.message ||
+            "You do not have permission to start a funding payment."
+        );
+        return;
+      }
+
+      if (!response.ok || !result?.success) {
         throw new Error(
-          result.message || "Failed to create checkout session."
+          result?.message || "Failed to create checkout session."
         );
       }
 
@@ -204,12 +239,13 @@ const FundingPage = () => {
     } catch (error) {
       console.error("Funding payment error:", error);
       toast.error(error.message || "Payment initialization failed.");
+    } finally {
       setPaying(false);
     }
   };
 
 
-  if (isPending || loading) {
+  if (isPending || (userId && loading)) {
     return (
       <div className="min-h-screen bg-[#F5F0E8] p-6 md:p-10">
         <p className="text-gray-500">Loading funding data...</p>
@@ -293,14 +329,14 @@ const FundingPage = () => {
               placeholder="Enter amount"
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
-              disabled={paying}
+              disabled={paying || isBlocked}
               required
             />
           </div>
 
           <Button
             type="submit"
-            disabled={paying || !amount}
+            disabled={paying || !amount || isBlocked}
             className="bg-[#7F1D1D] text-white hover:bg-[#991B1B]"
           >
             {paying ? "Redirecting..." : "Give Fund"}

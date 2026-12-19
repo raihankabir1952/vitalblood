@@ -1,12 +1,17 @@
 
 import express from "express";
 
-import { verifyJWT, allowRoles } from "../../middleware/auth.middleware.js";
+import {
+  verifyJWT,
+  allowRoles,
+  restrictBlockedUser,
+} from "../../middleware/auth.middleware.js";
 
 import {
   getProfile,
   updateProfile,
   getAllUsersData,
+  updateUserStatusData,
 } from "./user.controller.js";
 
 const router = express.Router();
@@ -21,6 +26,14 @@ router.get(
   getAllUsersData
 );
 // Update user profile
-router.patch("/profile", verifyJWT, updateProfile);
+router.patch("/profile", verifyJWT, restrictBlockedUser, updateProfile);
+// Update user status (Admin only)
+router.patch(
+  "/:id/status",
+  verifyJWT,
+  allowRoles("ADMIN"),
+  restrictBlockedUser,
+  updateUserStatusData
+);
 
 export default router;

@@ -48,6 +48,7 @@ const DashboardContent = () => {
 
   const user = session?.user;
   const role = (user?.role || "DONOR").toUpperCase();
+  const isBlocked = (user?.status || "").toUpperCase() === "BLOCKED";
   const showStats = role === "ADMIN" || role === "VOLUNTEER";
 
   const [greeting, setGreeting] = useState("Welcome");
@@ -103,7 +104,7 @@ const DashboardContent = () => {
 
   // Donor updates own donation request status
   const handleStatusChange = async () => {
-    if (!statusTarget) return;
+    if (!statusTarget || isBlocked) return;
 
     setUpdatingStatus(true);
 
@@ -176,7 +177,7 @@ const DashboardContent = () => {
         </h1>
 
         <p className="mt-1 text-lg font-semibold text-[#252525]">
-          {user?.name || "Donor"}
+          Hi! , {user?.name || "Donor"}
         </p>
 
         <div className="mt-3 flex items-center gap-2">
@@ -263,7 +264,11 @@ const DashboardContent = () => {
                       </td>
 
                       <td className="px-4 py-4">
-                        {request.status === "INPROGRESS" && (
+                        {isBlocked ? (
+                          <span className="text-xs text-gray-400">
+                            View only
+                          </span>
+                        ) : request.status === "INPROGRESS" ? (
                           <div className="flex items-center gap-2">
                             <Button
                               size="sm"
@@ -291,9 +296,7 @@ const DashboardContent = () => {
                               Cancel
                             </Button>
                           </div>
-                        )}
-
-                        {request.status !== "INPROGRESS" && (
+                        ) : (
                           <span className="text-xs text-gray-400">
                             No actions
                           </span>

@@ -4,6 +4,7 @@ import express from "express";
 import {
   verifyJWT,
   allowRoles,
+  restrictBlockedUser,
 } from "../../middleware/auth.middleware.js";
 
 import { 
@@ -51,6 +52,7 @@ router.patch(
   "/my-requests/:id/status",
   verifyJWT,
   allowRoles("DONOR"),
+  restrictBlockedUser,
   updateMyDonationRequestStatus
 );
 // Accept a donation request (Donor only)
@@ -58,6 +60,7 @@ router.patch(
   "/:id/accept",
   verifyJWT,
   allowRoles("DONOR", "VOLUNTEER", "ADMIN"),
+  restrictBlockedUser,
   acceptDonationRequestByDonor
 );
 // Update donation request status (Admin and Volunteer)
@@ -65,15 +68,23 @@ router.patch(
   "/:id/status",
   verifyJWT,
   allowRoles("ADMIN", "VOLUNTEER"),
+  restrictBlockedUser,
   updateDonationRequestStatus
 );
 // Create donation request (Logged-in donor only)
-router.post("/", verifyJWT, allowRoles("DONOR"), createDonationRequest);
+router.post(
+  "/",
+  verifyJWT,
+  allowRoles("DONOR"),
+  restrictBlockedUser,
+  createDonationRequest
+);
 // Delete donation request (Admin only)
 router.delete(
   "/admin/:id",
   verifyJWT,
   allowRoles("ADMIN"),
+  restrictBlockedUser,
   deleteDonationRequestByAdmin
 );
 // Delete own donation request
@@ -81,6 +92,7 @@ router.delete(
   "/:id",
   verifyJWT,
   allowRoles("DONOR"),
+  restrictBlockedUser,
   deleteDonationRequest
 );
 // Get single donation request
@@ -95,6 +107,7 @@ router.put(
   "/admin/:id",
   verifyJWT,
   allowRoles("ADMIN"),
+  restrictBlockedUser,
   updateDonationRequestByAdmin
 );
 // Update donation request
@@ -102,6 +115,7 @@ router.put(
   "/:id",
   verifyJWT,
   allowRoles("DONOR"),
+  restrictBlockedUser,
   updateDonationRequest
 );
 

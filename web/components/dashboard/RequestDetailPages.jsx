@@ -13,6 +13,8 @@ export const DonorRequestDetailsPage = ({ requestId }) => {
   const { data: session, isPending } = useSession();
 
   const role = (session?.user?.role || "").toUpperCase();
+  const isBlocked =
+    (session?.user?.status || "").toUpperCase() === "BLOCKED";
 
   if (isPending) {
     return <p className="p-6 text-gray-500">Loading...</p>;
@@ -32,7 +34,9 @@ export const DonorRequestDetailsPage = ({ requestId }) => {
       requestId={requestId}
       backHref="/dashboard/my-donation-requests"
       backLabel="Back to My Donation Requests"
-      editBasePath="/dashboard/my-donation-requests/edit"
+      editBasePath={
+        isBlocked ? null : "/dashboard/my-donation-requests/edit"
+      }
     />
   );
 };
@@ -70,6 +74,8 @@ export const AllRequestDetailsPage = ({ requestId }) => {
   const { data: session, isPending } = useSession();
 
   const role = (session?.user?.role || "").toUpperCase();
+  const isBlocked =
+    (session?.user?.status || "").toUpperCase() === "BLOCKED";
 
   if (isPending) {
     return <p className="p-6 text-gray-500">Loading...</p>;
@@ -91,7 +97,7 @@ export const AllRequestDetailsPage = ({ requestId }) => {
       backLabel="Back to All Blood Donation Requests"
       role={role}
       editBasePath={
-        role === "ADMIN"
+        role === "ADMIN" && !isBlocked
           ? "/dashboard/all-blood-donation-request/edit"
           : null
       }

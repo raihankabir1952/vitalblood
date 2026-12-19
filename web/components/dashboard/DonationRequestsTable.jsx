@@ -87,6 +87,7 @@ const DonationRequestsTable = ({
   detailBasePath,
   editBasePath = null,
   emptyAction = null,
+  isBlocked = false,
 }) => {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [page, setPage] = useState(1);
@@ -126,7 +127,7 @@ const DonationRequestsTable = ({
 
   // Open status confirmation dialog
   const handleStatusUpdate = (request, newStatus) => {
-    if (newStatus === request.status) return;
+    if (isBlocked || newStatus === request.status) return;
 
     setStatusTarget({
       request,
@@ -136,7 +137,7 @@ const DonationRequestsTable = ({
 
   // Confirm status update
   const confirmStatusUpdate = async () => {
-    if (!statusTarget || isUpdatingStatus) return;
+    if (!statusTarget || isUpdatingStatus || isBlocked) return;
 
     const { request, newStatus } = statusTarget;
 
@@ -161,7 +162,7 @@ const DonationRequestsTable = ({
 
   // Delete donation request
   const confirmDelete = async () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || isBlocked) return;
 
     try {
       await onDelete?.(deleteTarget.id);
@@ -225,7 +226,7 @@ const DonationRequestsTable = ({
               : `There are no requests with the "${STATUS_LABELS[statusFilter]}" status.`}
           </p>
 
-          {emptyAction && (
+          {emptyAction && !isBlocked && (
             <Link
               href={emptyAction.href}
               className="mt-5 rounded-lg bg-[#7F1D1D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
@@ -329,8 +330,14 @@ const DonationRequestsTable = ({
 
                     <TableCell className="px-4 py-4">
                       <div className="flex flex-col items-end gap-2">
+                        {isBlocked && (
+                          <span className="text-xs text-gray-400">
+                            View only
+                          </span>
+                        )}
+
                         {/* Admin status update */}
-                        {isAdmin && (
+                        {isAdmin && !isBlocked && (
                           <div className="flex items-center gap-2">
                             <span className="text-xs text-gray-500">
                               Update:
@@ -367,6 +374,7 @@ const DonationRequestsTable = ({
 
                         {/* Volunteer status update */}
                         {isVolunteer &&
+                          !isBlocked &&
                           (request.status === "PENDING" || isInProgress) && (
                             <div className="flex items-center gap-2">
                               <span className="text-xs text-gray-500">
@@ -403,6 +411,7 @@ const DonationRequestsTable = ({
                           )}
 
                         {isVolunteer &&
+                          !isBlocked &&
                           request.status !== "PENDING" &&
                           !isInProgress && (
                             <span className="text-xs text-gray-400">
@@ -421,28 +430,32 @@ const DonationRequestsTable = ({
                             <Eye className="h-4 w-4" />
                           </Link>
 
-                          {(isDonor || isAdmin) && editBasePath && (
-                            <Link
-                              href={`${editBasePath}/${request.id}`}
-                              aria-label="Edit request"
-                              title="Edit"
-                              className={`${iconLinkClass} text-blue-700 hover:bg-blue-50`}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Link>
-                          )}
+                          {(isDonor || isAdmin) &&
+                            editBasePath &&
+                            !isBlocked && (
+                              <Link
+                                href={`${editBasePath}/${request.id}`}
+                                aria-label="Edit request"
+                                title="Edit"
+                                className={`${iconLinkClass} text-blue-700 hover:bg-blue-50`}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Link>
+                            )}
 
-                          {(isDonor || isAdmin) && onDelete && (
-                            <button
-                              type="button"
-                              onClick={() => setDeleteTarget(request)}
-                              aria-label="Delete request"
-                              title="Delete"
-                              className={`${iconLinkClass} text-[#DC2626] hover:bg-[#DC2626]/10`}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
+                          {(isDonor || isAdmin) &&
+                            onDelete &&
+                            !isBlocked && (
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(request)}
+                                aria-label="Delete request"
+                                title="Delete"
+                                className={`${iconLinkClass} text-[#DC2626] hover:bg-[#DC2626]/10`}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            )}
                         </div>
                       </div>
                     </TableCell>

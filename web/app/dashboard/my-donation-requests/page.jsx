@@ -19,13 +19,14 @@ const MyDonationRequestsPage = () => {
   const [error, setError] = useState("");
 
   const role = (session?.user?.role || "").toUpperCase();
+  const isBlocked =
+    (session?.user?.status || "").toUpperCase() === "BLOCKED";
 
   // Fetch logged-in donor's donation requests
   useEffect(() => {
     if (isPending) return;
 
     if (!session?.user || role !== "DONOR") {
-      setIsLoading(false);
       return;
     }
 
@@ -85,6 +86,8 @@ const MyDonationRequestsPage = () => {
   }
 
   const handleStatusChange = (id, newStatus) => {
+    if (isBlocked) return;
+
     setRequests((prev) =>
       prev.map((request) =>
         request.id === id
@@ -95,6 +98,12 @@ const MyDonationRequestsPage = () => {
   };
 
   const handleDelete = async (id) => {
+    if (isBlocked) {
+      throw new Error(
+        "Your account is blocked. You can view information, but you cannot perform any actions."
+      );
+    }
+
     const token = sessionStorage.getItem("accessToken");
 
     if (!token) {
@@ -130,17 +139,19 @@ const MyDonationRequestsPage = () => {
         title="My Donation Requests"
         description="Track and manage all the blood donation requests you have created."
         action={
-          <Link
-            href="/dashboard/create-donation-request"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-4 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
-          >
-            <Plus className="h-4 w-4" />
-            Create Donation Request
-          </Link>
+          isBlocked ? null : (
+            <Link
+              href="/dashboard/create-donation-request"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-4 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
+            >
+              <Plus className="h-4 w-4" />
+              Create Donation Request
+            </Link>
+          )
         }
       />
 
-      {isLoading ? (
+      {isLoading && session?.user && role === "DONOR" ? (
         <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white px-6 py-16 text-center">
           <p className="text-sm text-gray-500">
             Loading donation requests...
@@ -161,14 +172,19 @@ const MyDonationRequestsPage = () => {
         <DonationRequestsTable
           requests={requests}
           role="DONOR"
+          isBlocked={isBlocked}
           onStatusChange={handleStatusChange}
           onDelete={handleDelete}
           detailBasePath="/dashboard/my-donation-requests"
           editBasePath="/dashboard/my-donation-requests/edit"
-          emptyAction={{
-            label: "Create Donation Request",
-            href: "/dashboard/create-donation-request",
-          }}
+          emptyAction={
+            isBlocked
+              ? null
+              : {
+                  label: "Create Donation Request",
+                  href: "/dashboard/create-donation-request",
+                }
+          }
         />
       )}
     </div>

@@ -4,6 +4,23 @@ import { verifyToken } from "../lib/jwt.js";
 import { ObjectId } from "mongodb";
 import { db } from "../config/db.js";
 
+const DEFAULT_ROLE = "DONOR";
+const DEFAULT_STATUS = "ACTIVE";
+
+// Normalize legacy user records that may not have role/status persisted yet.
+const normalizeRole = (role) => {
+  const normalized = typeof role === "string" ? role.trim().toUpperCase() : "";
+
+  return normalized || DEFAULT_ROLE;
+};
+
+const normalizeStatus = (status) => {
+  const normalized =
+    typeof status === "string" ? status.trim().toUpperCase() : "";
+
+  return normalized || DEFAULT_STATUS;
+};
+
 // Check logged-in user
 export const verifyAuth = async (req, res, next) => {
   try {
@@ -18,7 +35,11 @@ export const verifyAuth = async (req, res, next) => {
       });
     }
 
-    req.user = session.user;
+    req.user = {
+      ...session.user,
+      role: normalizeRole(session.user.role),
+      status: normalizeStatus(session.user.status),
+    };
 
     next();
   } catch (error) {
@@ -57,6 +78,19 @@ export const allowRoles = (...roles) => {
   };
 };
 
+// Reject data-changing requests from blocked users (read-only accounts)
+export const restrictBlockedUser = (req, res, next) => {
+  if ((req.user?.status || "").toUpperCase() === "BLOCKED") {
+    return res.status(403).json({
+      success: false,
+      message:
+        "Your account is blocked. You can view information, but you cannot perform any actions.",
+    });
+  }
+
+  next();
+};
+
 // Verify JWT Token
 export const verifyJWT = async (req, res, next) => {
   try {
@@ -93,19 +127,12 @@ export const verifyJWT = async (req, res, next) => {
       });
     }
 
-    if (user.status !== "ACTIVE") {
-      return res.status(403).json({
-        success: false,
-        message: "Your account is blocked.",
-      });
-    }
-
     req.user = {
       id: user._id.toString(),
       name: user.name,
       email: user.email,
-      role: user.role,
-      status: user.status,
+      role: normalizeRole(user.role),
+      status: normalizeStatus(user.status),
     };
 
     next();

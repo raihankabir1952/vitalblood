@@ -174,7 +174,7 @@ const Footer = () => {
                   size={18}
                   className="mt-0.5 shrink-0 text-[#DC2626]"
                 />
-                <span>+880 1XXX-XXXXXX</span>
+                <span>+880 1798-546751</span>
               </li>
 
               <li className="flex items-start gap-3">
@@ -182,7 +182,7 @@ const Footer = () => {
                   size={18}
                   className="mt-0.5 shrink-0 text-[#DC2626]"
                 />
-                <span>contact@vitalblood.com</span>
+                <span>raihankabir1952@gmail.com</span>
               </li>
             </ul>
           </div>

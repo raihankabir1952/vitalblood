@@ -59,9 +59,9 @@ const ACTION_CONFIG = {
     title: "Block this user?",
     confirmLabel: "Block User",
     description:
-      "Blocked users will not be able to create donation requests or use donor features.",
+      "Blocked users can browse information, but all data-changing actions will be disabled.",
     confirmClass: "bg-[#DC2626] text-white hover:bg-[#B91C1C]",
-    success: "User blocked (demo only).",
+    success: "User blocked successfully.",
   },
   UNBLOCK: {
     title: "Unblock this user?",
@@ -69,7 +69,7 @@ const ACTION_CONFIG = {
     description:
       "This user will regain access to their normal VitalBlood account features.",
     confirmClass: "bg-[#7F1D1D] text-white hover:bg-[#7F1D1D]/90",
-    success: "User unblocked (demo only).",
+    success: "User unblocked successfully.",
   },
   MAKE_VOLUNTEER: {
     title: "Make this user a volunteer?",
@@ -122,18 +122,20 @@ const getAvatarFallback = (name) => {
 const AllUsersPage = () => {
   const { data: session, isPending } = useSession();
   const role = (session?.user?.role || "").toUpperCase();
+  const isBlocked =
+    (session?.user?.status || "").toUpperCase() === "BLOCKED";
 
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [pendingAction, setPendingAction] = useState(null);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   // Fetch real users from backend
   useEffect(() => {
     if (isPending) return;
 
     if (role !== "ADMIN") {
-      setLoading(false);
       return;
     }
 
@@ -192,38 +194,81 @@ const AllUsersPage = () => {
       ? users
       : users.filter((user) => user.status === statusFilter);
 
-  // Demo action handler
-  const confirmAction = () => {
-    if (!pendingAction) return;
+  // Confirm block/unblock or role change action
+  const confirmAction = async () => {
+    if (!pendingAction || isUpdating || isBlocked) return;
 
     const { type, user } = pendingAction;
 
-    setUsers((prev) =>
-      prev.map((item) => {
-        if (item.id !== user.id) return item;
+    // Keep existing local demo behavior for role changes
+    if (type === "MAKE_VOLUNTEER" || type === "MAKE_ADMIN") {
+      setUsers((prev) =>
+        prev.map((item) => {
+          if (item.id !== user.id) return item;
 
-        if (type === "BLOCK") {
-          return { ...item, status: "BLOCKED" };
-        }
+          if (type === "MAKE_VOLUNTEER") {
+            return { ...item, role: "VOLUNTEER" };
+          }
 
-        if (type === "UNBLOCK") {
-          return { ...item, status: "ACTIVE" };
-        }
+          if (type === "MAKE_ADMIN") {
+            return { ...item, role: "ADMIN" };
+          }
 
-        if (type === "MAKE_VOLUNTEER") {
-          return { ...item, role: "VOLUNTEER" };
-        }
+          return item;
+        })
+      );
 
-        if (type === "MAKE_ADMIN") {
-          return { ...item, role: "ADMIN" };
-        }
+      toast.success(ACTION_CONFIG[type].success);
+      setPendingAction(null);
+      return;
+    }
 
-        return item;
-      })
-    );
+    const nextStatus = type === "BLOCK" ? "BLOCKED" : "ACTIVE";
 
-    toast.success(ACTION_CONFIG[type].success);
-    setPendingAction(null);
+    setIsUpdating(true);
+
+    try {
+      const token = sessionStorage.getItem("accessToken");
+
+      if (!token) {
+        throw new Error("Please login again.");
+      }
+
+      const response = await fetch(`${API_URL}/users/${user.id}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          status: nextStatus,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to update user status.");
+      }
+
+      const confirmedStatus = data.user?.status || nextStatus;
+
+      setUsers((prev) =>
+        prev.map((item) =>
+          item.id === user.id ? { ...item, status: confirmedStatus } : item
+        )
+      );
+
+      toast.success(
+        data.message || ACTION_CONFIG[type]?.success || "User status updated."
+      );
+      setPendingAction(null);
+    } catch (error) {
+      console.error("Update user status error:", error);
+      toast.error(error.message || "Failed to update user status.");
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   const config = pendingAction
@@ -343,57 +388,62 @@ const AllUsersPage = () => {
                       </TableCell>
 
                       <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-[#7F1D1D]"
-                            aria-label={`Actions for ${user.name}`}
-                          >
-                            <MoreVertical className="h-5 w-5" />
-                          </DropdownMenuTrigger>
+                        {isBlocked ? (
+                          <span className="text-xs text-gray-400">
+                            View only
+                          </span>
+                        ) : (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-[#7F1D1D]"
+                              aria-label={`Actions for ${user.name}`}
+                            >
+                              <MoreVertical className="h-5 w-5" />
+                            </DropdownMenuTrigger>
 
-                          <DropdownMenuContent align="end" className="w-52">
-                            <DropdownMenuGroup>
-                              <DropdownMenuLabel>
-                                Manage User
-                              </DropdownMenuLabel>
+                            <DropdownMenuContent align="end" className="w-52">
+                              <DropdownMenuGroup>
+                                <DropdownMenuLabel>
+                                  Manage User
+                                </DropdownMenuLabel>
 
-                              <DropdownMenuSeparator />
+                                <DropdownMenuSeparator />
 
-                              {!isAdmin && (
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    setPendingAction({
-                                      type: isActive ? "BLOCK" : "UNBLOCK",
-                                      user,
-                                    })
-                                  }
-                                >
-                                  {isActive ? (
-                                    <Ban className="mr-2 h-4 w-4" />
-                                  ) : (
-                                    <CheckCircle2 className="mr-2 h-4 w-4" />
-                                  )}
+                                {!isAdmin && (
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      setPendingAction({
+                                        type: isActive ? "BLOCK" : "UNBLOCK",
+                                        user,
+                                      })
+                                    }
+                                  >
+                                    {isActive ? (
+                                      <Ban className="mr-2 h-4 w-4" />
+                                    ) : (
+                                      <CheckCircle2 className="mr-2 h-4 w-4" />
+                                    )}
 
-                                  {isActive ? "Block User" : "Unblock User"}
-                                </DropdownMenuItem>
-                              )}
+                                    {isActive ? "Block User" : "Unblock User"}
+                                  </DropdownMenuItem>
+                                )}
 
-                              {user.role === "DONOR" && (
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    setPendingAction({
-                                      type: "MAKE_VOLUNTEER",
-                                      user,
-                                    })
-                                  }
-                                >
-                                  <HeartHandshake className="mr-2 h-4 w-4" />
-                                  Make Volunteer
-                                </DropdownMenuItem>
-                              )}
+                                {user.role === "DONOR" && (
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      setPendingAction({
+                                        type: "MAKE_VOLUNTEER",
+                                        user,
+                                      })
+                                    }
+                                  >
+                                    <HeartHandshake className="mr-2 h-4 w-4" />
+                                    Make Volunteer
+                                  </DropdownMenuItem>
+                                )}
 
-                              {(user.role === "DONOR" ||
-                                user.role === "VOLUNTEER") && (
+                                {(user.role === "DONOR" ||
+                                  user.role === "VOLUNTEER") && (
                                   <DropdownMenuItem
                                     onClick={() =>
                                       setPendingAction({
@@ -406,9 +456,10 @@ const AllUsersPage = () => {
                                     Make Admin
                                   </DropdownMenuItem>
                                 )}
-                            </DropdownMenuGroup>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                              </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                       </TableCell>
                     </TableRow>
                   );
@@ -437,7 +488,7 @@ const AllUsersPage = () => {
       <AlertDialog
         open={Boolean(pendingAction)}
         onOpenChange={(open) => {
-          if (!open) setPendingAction(null);
+          if (!open && !isUpdating) setPendingAction(null);
         }}
       >
         <AlertDialogContent>
@@ -453,13 +504,21 @@ const AllUsersPage = () => {
           </AlertDialogHeader>
 
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isUpdating}>Cancel</AlertDialogCancel>
 
             <AlertDialogAction
-              onClick={confirmAction}
+              disabled={isUpdating}
+              onClick={(event) => {
+                event.preventDefault();
+                confirmAction();
+              }}
               className={config?.confirmClass}
             >
-              {config?.confirmLabel}
+              {isUpdating
+                ? pendingAction?.type === "BLOCK"
+                  ? "Blocking..."
+                  : "Unblocking..."
+                : config?.confirmLabel}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

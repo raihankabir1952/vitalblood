@@ -3,6 +3,7 @@ import {
   getUserProfile,
   updateUserProfile,
   getAllUsers,
+  updateUserStatus,
 } from "./user.service.js";
 
 const VALID_BLOOD_GROUPS = [
@@ -125,6 +126,69 @@ export const getAllUsersData = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to fetch users.",
+    });
+  }
+};
+
+// Update user status (Admin only)
+export const updateUserStatusData = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body || {};
+
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID.",
+      });
+    }
+
+    const validStatuses = ["ACTIVE", "BLOCKED"];
+
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user status.",
+      });
+    }
+
+    // Prevent an admin from blocking their own account
+    if (
+      status === "BLOCKED" &&
+      id.toLowerCase() === String(req.user.id).toLowerCase()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "You cannot block your own account.",
+      });
+    }
+
+    const result = await updateUserStatus(id, status);
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message:
+        status === "BLOCKED"
+          ? "User blocked successfully."
+          : "User unblocked successfully.",
+      user: {
+        id,
+        status,
+      },
+    });
+  } catch (error) {
+    console.error("Update user status error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update user status.",
     });
   }
 };

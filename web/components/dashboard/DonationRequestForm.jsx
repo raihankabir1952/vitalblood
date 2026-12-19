@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Send, Save, ShieldAlert } from "lucide-react";
+import { Send, Save } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -278,21 +278,6 @@ const DonationRequestForm = ({
 
   return (
     <div className="space-y-5">
-      {isBlocked && (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#DC2626]/30 bg-[#DC2626]/5 p-4">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#DC2626]" />
-          <div>
-            <p className="font-semibold text-[#7F1D1D]">
-              Your account is blocked
-            </p>
-            <p className="mt-1 text-sm text-gray-600">
-              Blocked users cannot create or edit donation requests.
-              Please contact an administrator.
-            </p>
-          </div>
-        </div>
-      )}
-
       <form
         onSubmit={handleSubmit}
         noValidate

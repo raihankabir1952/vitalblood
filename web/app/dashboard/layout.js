@@ -4,6 +4,7 @@ import { Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import Sidebar from "@/components/dashboard/Sidebar";
+import AccountRestrictedNotice from "@/components/dashboard/AccountRestrictedNotice";
 import { useSession } from "@/lib/auth-client";
 
 const SidebarFallback = () => (
@@ -43,6 +44,9 @@ const DashboardLayout = ({ children }) => {
     );
   }
 
+  const isBlocked =
+    (session?.user?.status || "").toUpperCase() === "BLOCKED";
+
   return (
     <div className="flex min-h-screen bg-white">
       <Suspense fallback={<SidebarFallback />}>
@@ -50,6 +54,7 @@ const DashboardLayout = ({ children }) => {
       </Suspense>
 
       <main className="min-w-0 flex-1 p-4 pt-20 md:p-8">
+        {isBlocked && <AccountRestrictedNotice className="mb-6" />}
         {children}
       </main>
     </div>

@@ -16,6 +16,8 @@ const AllBloodDonationRequestsPage = () => {
   const role = (session?.user?.role || "").toUpperCase();
   const isAdmin = role === "ADMIN";
   const isVolunteer = role === "VOLUNTEER";
+  const isBlocked =
+    (session?.user?.status || "").toUpperCase() === "BLOCKED";
 
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -26,7 +28,6 @@ const AllBloodDonationRequestsPage = () => {
     if (isPending) return;
 
     if (!isAdmin && !isVolunteer) {
-      setLoading(false);
       return;
     }
 
@@ -65,6 +66,12 @@ const AllBloodDonationRequestsPage = () => {
 
   // Update donation request status
   const handleStatusChange = async (id, newStatus) => {
+    if (isBlocked) {
+      throw new Error(
+        "Your account is blocked. You can view information, but you cannot perform any actions."
+      );
+    }
+
     try {
       const token = sessionStorage.getItem("accessToken");
 
@@ -105,6 +112,12 @@ const AllBloodDonationRequestsPage = () => {
   // Delete donation request (Admin only)
   const handleDelete = async (id) => {
     if (!isAdmin) return;
+
+    if (isBlocked) {
+      throw new Error(
+        "Your account is blocked. You can view information, but you cannot perform any actions."
+      );
+    }
 
     try {
       const token = sessionStorage.getItem("accessToken");
@@ -178,6 +191,7 @@ const AllBloodDonationRequestsPage = () => {
       <DonationRequestsTable
         requests={requests}
         role={role}
+        isBlocked={isBlocked}
         onStatusChange={handleStatusChange}
         onDelete={isAdmin ? handleDelete : undefined}
         detailBasePath="/dashboard/all-blood-donation-request"

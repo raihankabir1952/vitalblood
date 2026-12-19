@@ -51,6 +51,13 @@ const ProfilePage = () => {
     upazila: "",
   });
 
+  const isBlocked =
+    (
+      profile?.status ||
+      session?.user?.status ||
+      ""
+    ).toUpperCase() === "BLOCKED";
+
   // Fetch user profile
   useEffect(() => {
     if (isPending) return;
@@ -88,7 +95,7 @@ const ProfilePage = () => {
 
   // Start editing
   const handleEdit = () => {
-    if (!profile) return;
+    if (!profile || isBlocked) return;
 
     const district = districts.find(
       (item) => item.name === profile.district
@@ -175,6 +182,8 @@ const ProfilePage = () => {
   // Save profile
   const handleSave = async (e) => {
     e.preventDefault();
+
+    if (isBlocked) return;
 
     if (!formData.name.trim()) {
       toast.error("Name is required.");
@@ -336,7 +345,7 @@ const ProfilePage = () => {
             </div>
           </div>
 
-          {!isEditing && (
+          {!isEditing && !isBlocked && (
             <button
               onClick={handleEdit}
               className="flex items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#641717]"
@@ -531,7 +540,7 @@ const ProfilePage = () => {
 
               <button
                 type="submit"
-                disabled={isSaving}
+                disabled={isSaving || isBlocked}
                 className="flex items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#641717] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Save size={16} />

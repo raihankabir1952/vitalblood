@@ -1,5 +1,9 @@
 import express from "express";
-import { verifyJWT, allowRoles } from "../../middleware/auth.middleware.js";
+import {
+  verifyJWT,
+  allowRoles,
+  restrictBlockedUser,
+} from "../../middleware/auth.middleware.js";
 import { createFundingCheckout,
         handleFundingWebhook,
         getFundingDataController
@@ -12,6 +16,7 @@ router.post(
   "/create-checkout-session",
   verifyJWT,
   allowRoles("DONOR", "VOLUNTEER", "ADMIN"),
+  restrictBlockedUser,
   createFundingCheckout
 );
 

@@ -50,7 +50,7 @@ const ContactSection = () => {
                 <div>
                   <h4 className="font-semibold">Phone Number</h4>
                   <p className="mt-1 text-sm text-white/75">
-                    +880 1XXX-XXXXXX
+                    +880 1798-546751
                   </p>
                 </div>
               </div>
@@ -62,7 +62,7 @@ const ContactSection = () => {
                 <div>
                   <h4 className="font-semibold">Email Address</h4>
                   <p className="mt-1 text-sm text-white/75">
-                    contact@vitalblood.com
+                    raihankabir1952@gmail.com
                   </p>
                 </div>
               </div>

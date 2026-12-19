@@ -8,6 +8,7 @@ import { ArrowLeft, FileQuestion, HeartHandshake } from "lucide-react";
 
 import { useSession } from "@/lib/auth-client";
 import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
+import AccountRestrictedNotice from "@/components/dashboard/AccountRestrictedNotice";
 import DonationRequestDetails from "@/components/dashboard/DonationRequestDetails";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,7 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
   const router = useRouter();
   const { data: session, isPending } = useSession();
   const user = session?.user;
+  const isBlocked = (user?.status || "").toUpperCase() === "BLOCKED";
 
   const [request, setRequest] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -98,7 +100,7 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
 
   // Confirm donation and accept the request
   const handleConfirmDonation = async () => {
-    if (isSubmitting) return;
+    if (isSubmitting || isBlocked) return;
 
     const token = sessionStorage.getItem("accessToken");
 
@@ -227,6 +229,8 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
           description="Review the request information and donate if you are able."
         />
 
+        {isBlocked && <AccountRestrictedNotice className="mb-6" />}
+
         <DonationRequestDetails
           request={request}
           backHref="/donation-requests"
@@ -248,8 +252,10 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
 
           <Button
             type="button"
-            disabled={!canDonate || isSubmitting}
-            onClick={() => setIsDialogOpen(true)}
+            disabled={!canDonate || isBlocked || isSubmitting}
+            onClick={() => {
+              if (!isBlocked) setIsDialogOpen(true);
+            }}
             className="h-11 w-full bg-[#7F1D1D] px-8 text-white hover:bg-[#DC2626] sm:w-auto"
           >
             <HeartHandshake className="h-4 w-4" />
