@@ -11,7 +11,6 @@ import {
   Inbox,
   ChevronLeft,
   ChevronRight,
-  Phone,
 } from "lucide-react";
 
 import {
@@ -278,6 +277,23 @@ const DonationRequestsTable = ({
               {paginatedRequests.map((request) => {
                 const isInProgress = request.status === "INPROGRESS";
 
+                const donor = request.donor || {
+                  name: request.donorName,
+                  email: request.donorEmail,
+                  bloodGroup: request.donorBloodGroup,
+                  district: request.donorDistrict,
+                  upazila: request.donorUpazila,
+                };
+
+                const hasDonorInfo = Boolean(
+                  donor &&
+                    (donor.name ||
+                      donor.email ||
+                      donor.bloodGroup ||
+                      donor.district ||
+                      donor.upazila)
+                );
+
                 return (
                   <TableRow key={request.id} className="align-top">
                     <TableCell className="px-4 py-4 font-semibold text-[#252525]">
@@ -310,21 +326,31 @@ const DonationRequestsTable = ({
                     </TableCell>
 
                     <TableCell className="px-4 py-4 whitespace-normal">
-                      {isInProgress && request.donorName ? (
-                        <div className="text-sm">
+                      {hasDonorInfo ? (
+                        <div className="min-w-[170px] space-y-1 text-sm">
                           <p className="font-semibold text-[#252525]">
-                            {request.donorName}
+                            {donor.name || "—"}
                           </p>
 
-                          {request.donorPhone && (
-                            <p className="mt-1 flex items-center gap-1 text-xs text-gray-500">
-                              <Phone className="h-3 w-3" />
-                              {request.donorPhone}
-                            </p>
-                          )}
+                          <p className="break-all text-xs text-gray-600">
+                            {donor.email || "—"}
+                          </p>
+
+                          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                            <span className="inline-flex rounded-full bg-[#DC2626]/10 px-2 py-0.5 font-semibold text-[#7F1D1D]">
+                              {donor.bloodGroup || "—"}
+                            </span>
+
+                            <span className="text-gray-600">
+                              {donor.district || "—"}
+                              {donor.upazila ? `, ${donor.upazila}` : ""}
+                            </span>
+                          </div>
                         </div>
                       ) : (
-                        <span className="text-gray-400">—</span>
+                        <span className="text-sm text-gray-400">
+                          No donor assigned
+                        </span>
                       )}
                     </TableCell>
 

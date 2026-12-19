@@ -59,13 +59,13 @@ const ROLE_MENUS = {
     VOLUNTEER: [
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
         {
-            name: "Donation Requests",
-            href: "/donation-requests",
+            name: "All Blood Donation Requests",
+            href: "/dashboard/all-blood-donation-request",
             icon: HeartHandshake,
         },
         {
-            name: "All Blood Donation Requests",
-            href: "/dashboard/all-blood-donation-request",
+            name: "Donation Requests",
+            href: "/donation-requests",
             icon: HeartHandshake,
         },
         {
@@ -78,15 +78,15 @@ const ROLE_MENUS = {
 
     ADMIN: [
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-        {
-            name: "Donation Requests",
-            href: "/donation-requests",
-            icon: HeartHandshake,
-        },
         { name: "All Users", href: "/dashboard/all-users", icon: Users },
         {
             name: "All Blood Donation Requests",
             href: "/dashboard/all-blood-donation-request",
+            icon: HeartHandshake,
+        },
+        {
+            name: "Donation Requests",
+            href: "/donation-requests",
             icon: HeartHandshake,
         },
         {

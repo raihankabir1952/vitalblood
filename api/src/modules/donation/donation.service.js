@@ -1,6 +1,90 @@
 import { db } from "../../config/db.js";
 import { ObjectId } from "mongodb";
 
+const OBJECT_ID_PATTERN = /^[0-9a-fA-F]{24}$/;
+
+// Safely convert a stored donor reference to a 24-character hex ID.
+const normalizeDonorId = (donorId) => {
+  if (!donorId) return null;
+
+  if (donorId instanceof ObjectId) {
+    return donorId.toHexString();
+  }
+
+  if (typeof donorId === "object" && typeof donorId.toHexString === "function") {
+    return donorId.toHexString();
+  }
+
+  const id = typeof donorId === "string" ? donorId.trim() : String(donorId);
+
+  return OBJECT_ID_PATTERN.test(id) ? id.toLowerCase() : null;
+};
+
+// Attach safe donor details from the user collection without exposing sensitive data.
+const attachDonorInfo = async (requests) => {
+  if (!requests.length) return requests;
+
+  const donorIds = [
+    ...new Set(requests.map((request) => normalizeDonorId(request.donorId)).filter(Boolean)),
+  ];
+
+  if (!donorIds.length) {
+    return requests.map((request) => ({
+      ...request,
+      donor: null,
+      donorName: null,
+      donorEmail: null,
+      donorBloodGroup: null,
+      donorDistrict: null,
+      donorUpazila: null,
+    }));
+  }
+
+  const users = await db
+    .collection("user")
+    .find(
+      { _id: { $in: donorIds.map((id) => new ObjectId(id)) } },
+      {
+        projection: {
+          name: 1,
+          email: 1,
+          bloodGroup: 1,
+          district: 1,
+          upazila: 1,
+        },
+      }
+    )
+    .toArray();
+
+  const donorMap = new Map(
+    users.map((user) => [
+      user._id.toString().toLowerCase(),
+      {
+        name: user.name || null,
+        email: user.email || null,
+        bloodGroup: user.bloodGroup || null,
+        district: user.district || null,
+        upazila: user.upazila || null,
+      },
+    ])
+  );
+
+  return requests.map((request) => {
+    const donorId = normalizeDonorId(request.donorId);
+    const donor = donorId ? donorMap.get(donorId) || null : null;
+
+    return {
+      ...request,
+      donor,
+      donorName: donor?.name || null,
+      donorEmail: donor?.email || null,
+      donorBloodGroup: donor?.bloodGroup || null,
+      donorDistrict: donor?.district || null,
+      donorUpazila: donor?.upazila || null,
+    };
+  });
+};
+
 // Create donation request
 export const createDonation = async (donationData) => {
   const result = await db.collection("donationRequests").insertOne({
@@ -69,7 +153,7 @@ export const getAllDonations = async () => {
     .sort({ createdAt: -1 })
     .toArray();
 
-  return requests;
+  return attachDonorInfo(requests);
 };
 // Get public pending donation requests
 export const getPublicDonations = async () => {
