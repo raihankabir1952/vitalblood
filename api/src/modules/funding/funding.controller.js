@@ -2,6 +2,7 @@ import { stripe } from "../../config/stripe.js";
 import {
     createFundingSession,
     saveFunding,
+    getFundingData,
 } from "./funding.service.js";
 
 // Create funding checkout session
@@ -61,4 +62,23 @@ export const handleFundingWebhook = async (req, res) => {
     }
 
     return res.status(200).json({ received: true });
+};
+// Get all funding records and personal funding history
+export const getFundingDataController = async (req, res) => {
+  try {
+    const data = await getFundingData(req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Funding data retrieved successfully.",
+      data,
+    });
+  } catch (error) {
+    console.error("Get funding data error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve funding data.",
+    });
+  }
 };

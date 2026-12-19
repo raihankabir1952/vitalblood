@@ -2,6 +2,7 @@ import express from "express";
 import { verifyJWT, allowRoles } from "../../middleware/auth.middleware.js";
 import { createFundingCheckout,
         handleFundingWebhook,
+        getFundingDataController
  } from "./funding.controller.js";
 
 const router = express.Router();
@@ -12,6 +13,14 @@ router.post(
   verifyJWT,
   allowRoles("DONOR", "VOLUNTEER", "ADMIN"),
   createFundingCheckout
+);
+
+// Get all funding records and personal history
+router.get(
+  "/",
+  verifyJWT,
+  allowRoles("DONOR", "VOLUNTEER", "ADMIN"),
+  getFundingDataController
 );
 
 // Handle Stripe webhook

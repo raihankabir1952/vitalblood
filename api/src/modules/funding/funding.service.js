@@ -57,3 +57,32 @@ export const saveFunding = async (session) => {
     { upsert: true }
   );
 };
+// Get all funding records and logged-in user's history
+export const getFundingData = async (userId) => {
+  const allFundings = await db
+    .collection("fundings")
+    .find({ paymentStatus: "SUCCESS" })
+    .sort({ createdAt: -1 })
+    .toArray();
+
+  const myFundings = allFundings.filter(
+    (funding) => funding.userId === userId
+  );
+
+  const totalFunds = allFundings.reduce(
+    (total, funding) => total + funding.amount,
+    0
+  );
+
+  const myTotalFunds = myFundings.reduce(
+    (total, funding) => total + funding.amount,
+    0
+  );
+
+  return {
+    allFundings,
+    myFundings,
+    totalFunds,
+    myTotalFunds,
+  };
+};
