@@ -8,6 +8,7 @@ import { auth } from "./lib/auth.js";
 import { toNodeHandler } from "better-auth/node";
 
 import { verifyAuth, verifyJWT } from "./middleware/auth.middleware.js";
+import aiRoutes from "./modules/ai/ai.route.js";
 
 // Routes
 import uploadRoutes from "./routes/upload.routes.js";
@@ -57,6 +58,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/donations", donationRoutes);
 app.use("/api/funding", fundingRoutes);
+app.use("/api/ai", aiRoutes);
 
 // Public statistics route
 app.use("/api/statistics", statisticsRoutes);

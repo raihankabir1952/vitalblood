@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import ConditionalLayout from "@/components/shared/ConditionalLayout";
+import AIChatbot from "@/components/AIChatbot";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,6 +30,8 @@ export default function RootLayout({ children }) {
         <ConditionalLayout>
           {children}
         </ConditionalLayout>
+
+        <AIChatbot />
 
         <Toaster
           position="top-center"
