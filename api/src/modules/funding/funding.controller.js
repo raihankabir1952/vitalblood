@@ -1,30 +1,64 @@
-import { createFundingSession } from "./funding.service.js";
+import { stripe } from "../../config/stripe.js";
+import {
+    createFundingSession,
+    saveFunding,
+} from "./funding.service.js";
 
 // Create funding checkout session
 export const createFundingCheckout = async (req, res) => {
-  try {
-    const { amount } = req.body;
+    try {
+        const { amount } = req.body;
 
-    if (!Number.isInteger(amount) || amount <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide a valid funding amount.",
-      });
+        if (!Number.isInteger(amount) || amount <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid funding amount.",
+            });
+        }
+
+        const session = await createFundingSession(req.user, amount);
+
+        return res.status(200).json({
+            success: true,
+            message: "Checkout session created successfully.",
+            url: session.url,
+        });
+    } catch (error) {
+        console.error("Create funding checkout error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to create checkout session.",
+        });
+    }
+};
+// Handle Stripe webhook
+export const handleFundingWebhook = async (req, res) => {
+    const signature = req.headers["stripe-signature"];
+
+    let event;
+
+    try {
+        event = stripe.webhooks.constructEvent(
+            req.body,
+            signature,
+            process.env.STRIPE_WEBHOOK_SECRET
+        );
+    } catch (error) {
+        console.error("Webhook signature error:", error.message);
+
+        return res.status(400).send(`Webhook Error: ${error.message}`);
     }
 
-    const session = await createFundingSession(req.user, amount);
+    if (event.type === "checkout.session.completed") {
+        const session = event.data.object;
 
-    return res.status(200).json({
-      success: true,
-      message: "Checkout session created successfully.",
-      url: session.url,
-    });
-  } catch (error) {
-    console.error("Create funding checkout error:", error);
+        if (session.payment_status === "paid") {
+            await saveFunding(session);
 
-    return res.status(500).json({
-      success: false,
-      message: "Failed to create checkout session.",
-    });
-  }
+            console.log("Funding saved successfully:", session.id);
+        }
+    }
+
+    return res.status(200).json({ received: true });
 };

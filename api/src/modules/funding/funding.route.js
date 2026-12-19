@@ -1,6 +1,8 @@
 import express from "express";
 import { verifyJWT, allowRoles } from "../../middleware/auth.middleware.js";
-import { createFundingCheckout } from "./funding.controller.js";
+import { createFundingCheckout,
+        handleFundingWebhook,
+ } from "./funding.controller.js";
 
 const router = express.Router();
 
@@ -10,6 +12,13 @@ router.post(
   verifyJWT,
   allowRoles("DONOR", "VOLUNTEER", "ADMIN"),
   createFundingCheckout
+);
+
+// Handle Stripe webhook
+router.post(
+  "/webhook",
+  express.raw({ type: "application/json" }),
+  handleFundingWebhook
 );
 
 export default router;

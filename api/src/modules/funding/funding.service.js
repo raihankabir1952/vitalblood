@@ -1,4 +1,5 @@
 import { stripe } from "../../config/stripe.js";
+import { db } from "../../config/db.js";
 
 // Create Stripe Checkout Session
 export const createFundingSession = async (user, amount) => {
@@ -25,7 +26,7 @@ export const createFundingSession = async (user, amount) => {
     metadata: {
       userId: user.id,
       userName: user.name,
-      useEmail: user.email,
+      userEmail: user.email,
       amount: String(amount)
     },
 
@@ -35,4 +36,24 @@ export const createFundingSession = async (user, amount) => {
   });
 
   return session;
+};
+// Save successful funding payment
+export const saveFunding = async (session) => {
+  const funding = {
+    stripeSessionId: session.id,
+    paymentIntentId: session.payment_intent,
+    userId: session.metadata.userId,
+    userName: session.metadata.userName,
+    userEmail: session.metadata.userEmail,
+    amount: Number(session.metadata.amount),
+    currency: "BDT",
+    paymentStatus: "SUCCESS",
+    createdAt: new Date(),
+  };
+
+  await db.collection("fundings").updateOne(
+    { stripeSessionId: session.id },
+    { $setOnInsert: funding },
+    { upsert: true }
+  );
 };

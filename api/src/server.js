@@ -42,6 +42,12 @@ app.use(
   })
 );
 
+// Stripe webhook must receive raw body before express.json()
+app.use(
+  "/api/funding/webhook",
+  express.raw({ type: "application/json" })
+);
+
 // Body parser
 app.use(express.json());
 
