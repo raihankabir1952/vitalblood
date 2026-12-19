@@ -80,3 +80,76 @@ export const updateUserStatus = async (userId, status) => {
 
   return result;
 };
+
+// Escape user input before using it inside a MongoDB regex
+const escapeRegex = (value) => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
+// Get public active donors with optional filters and pagination
+export const getPublicDonors = async ({
+  name,
+  bloodGroup,
+  district,
+  upazila,
+  page,
+  limit,
+}) => {
+  const filter = {
+    role: "DONOR",
+    status: "ACTIVE",
+  };
+
+  if (name) {
+    filter.name = { $regex: escapeRegex(name), $options: "i" };
+  }
+
+  if (bloodGroup) {
+    filter.bloodGroup = bloodGroup;
+  }
+
+  if (district) {
+    filter.district = {
+      $regex: `^${escapeRegex(district)}$`,
+      $options: "i",
+    };
+  }
+
+  if (upazila) {
+    filter.upazila = {
+      $regex: `^${escapeRegex(upazila)}$`,
+      $options: "i",
+    };
+  }
+
+  const users = db.collection("user");
+
+  const [total, donors] = await Promise.all([
+    users.countDocuments(filter),
+    users
+      .find(filter, {
+        projection: {
+          name: 1,
+          image: 1,
+          bloodGroup: 1,
+          district: 1,
+          upazila: 1,
+        },
+      })
+      .sort({ name: 1, _id: 1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .toArray(),
+  ]);
+
+  return {
+    total,
+    donors: donors.map((donor) => ({
+      name: donor.name || null,
+      image: donor.image || null,
+      bloodGroup: donor.bloodGroup || null,
+      district: donor.district || null,
+      upazila: donor.upazila || null,
+    })),
+  };
+};

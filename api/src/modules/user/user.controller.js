@@ -4,6 +4,7 @@ import {
   updateUserProfile,
   getAllUsers,
   updateUserStatus,
+  getPublicDonors,
 } from "./user.service.js";
 
 const VALID_BLOOD_GROUPS = [
@@ -110,6 +111,80 @@ export const updateProfile = async (req, res) => {
     });
   }
 };
+// Get public active donors
+export const getDonorsData = async (req, res) => {
+  try {
+    const name =
+      typeof req.query.name === "string" ? req.query.name.trim() : "";
+    const bloodGroup =
+      typeof req.query.bloodGroup === "string"
+        ? req.query.bloodGroup.trim().toUpperCase()
+        : "";
+    const district =
+      typeof req.query.district === "string"
+        ? req.query.district.trim()
+        : "";
+    const upazila =
+      typeof req.query.upazila === "string"
+        ? req.query.upazila.trim()
+        : "";
+
+    const page =
+      req.query.page === undefined ? 1 : Number(req.query.page);
+    const limit =
+      req.query.limit === undefined ? 12 : Number(req.query.limit);
+
+    if (!Number.isInteger(page) || page < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Page must be a positive integer.",
+      });
+    }
+
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+      return res.status(400).json({
+        success: false,
+        message: "Limit must be an integer between 1 and 50.",
+      });
+    }
+
+    if (bloodGroup && !VALID_BLOOD_GROUPS.includes(bloodGroup)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid blood group.",
+      });
+    }
+
+    const result = await getPublicDonors({
+      name,
+      bloodGroup,
+      district,
+      upazila,
+      page,
+      limit,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Donors fetched successfully.",
+      donors: result.donors,
+      pagination: {
+        page,
+        limit,
+        total: result.total,
+        totalPages: Math.ceil(result.total / limit),
+      },
+    });
+  } catch (error) {
+    console.error("Get donors error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch donors.",
+    });
+  }
+};
+
 // Get all users for admin
 export const getAllUsersData = async (req, res) => {
   try {

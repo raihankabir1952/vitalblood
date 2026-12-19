@@ -176,8 +176,8 @@ const DashboardContent = () => {
           {greeting}
         </h1>
 
-        <p className="mt-1 text-lg font-semibold text-[#252525]">
-          Hi! , {user?.name || "Donor"}
+        <p className="mt-1 ml-13 text-lg font-semibold text-[#12a358]">
+          {user?.name || "Donor"}
         </p>
 
         <div className="mt-3 flex items-center gap-2">

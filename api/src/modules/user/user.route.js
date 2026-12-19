@@ -12,12 +12,15 @@ import {
   updateProfile,
   getAllUsersData,
   updateUserStatusData,
+  getDonorsData,
 } from "./user.controller.js";
 
 const router = express.Router();
 
 // Get user profile
 router.get("/profile", verifyJWT, getProfile);
+// Get public active donors
+router.get("/donors", getDonorsData);
 // Get all users (Admin only)
 router.get(
   "/all-users",
