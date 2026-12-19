@@ -27,6 +27,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -84,6 +85,36 @@ const ACTION_CONFIG = {
     confirmClass: "bg-[#7F1D1D] text-white hover:bg-[#7F1D1D]/90",
     success: "User role updated to Admin (demo only).",
   },
+};
+
+// Return a valid image URL only when the saved image is a usable http(s) URL
+const getValidImageUrl = (image) => {
+  if (typeof image !== "string") return "";
+
+  const trimmedImage = image.trim();
+
+  if (!trimmedImage) return "";
+
+  try {
+    const url = new URL(trimmedImage);
+
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return trimmedImage;
+    }
+  } catch {
+    return "";
+  }
+
+  return "";
+};
+
+// Return the uppercase first letter of the user's name
+const getAvatarFallback = (name) => {
+  if (typeof name !== "string") return "U";
+
+  const trimmedName = name.trim();
+
+  return trimmedName ? trimmedName.charAt(0).toUpperCase() : "U";
 };
 
 const AllUsersPage = () => {
@@ -216,16 +247,18 @@ const AllUsersPage = () => {
               {filteredUsers.map((user) => {
                 const isActive = user.status === "ACTIVE";
                 const isAdmin = user.role === "ADMIN";
+                const imageUrl = getValidImageUrl(user.image);
+                const fallbackLetter = getAvatarFallback(user.name);
 
                 return (
                   <TableRow key={user.id}>
                     <TableCell className="px-4 py-3">
                       <Avatar size="lg" className="ring-2 ring-[#7F1D1D]/10">
-                        {user.image && (
-                          <AvatarImage src={user.image} alt={user.name} />
+                        {imageUrl && (
+                          <AvatarImage src={imageUrl} alt={user.name} />
                         )}
                         <AvatarFallback className="bg-[#7F1D1D] font-semibold text-white">
-                          {user.name?.charAt(0)?.toUpperCase() || "U"}
+                          {fallbackLetter}
                         </AvatarFallback>
                       </Avatar>
                     </TableCell>
@@ -256,56 +289,58 @@ const AllUsersPage = () => {
                         </DropdownMenuTrigger>
 
                         <DropdownMenuContent align="end" className="min-w-44">
-                          <DropdownMenuLabel>
-                            Manage {user.name.split(" ")[0]}
-                          </DropdownMenuLabel>
-                          <DropdownMenuSeparator />
+                          <DropdownMenuGroup>
+                            <DropdownMenuLabel>
+                              Manage {user.name.split(" ")[0]}
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator />
 
-                          {isActive ? (
-                            <DropdownMenuItem
-                              variant="destructive"
-                              onClick={() =>
-                                setPendingAction({ type: "BLOCK", user })
-                              }
-                            >
-                              <Ban />
-                              Block User
-                            </DropdownMenuItem>
-                          ) : (
-                            <DropdownMenuItem
-                              onClick={() =>
-                                setPendingAction({ type: "UNBLOCK", user })
-                              }
-                            >
-                              <CheckCircle2 />
-                              Unblock User
-                            </DropdownMenuItem>
-                          )}
+                            {isActive ? (
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onClick={() =>
+                                  setPendingAction({ type: "BLOCK", user })
+                                }
+                              >
+                                <Ban />
+                                Block User
+                              </DropdownMenuItem>
+                            ) : (
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  setPendingAction({ type: "UNBLOCK", user })
+                                }
+                              >
+                                <CheckCircle2 />
+                                Unblock User
+                              </DropdownMenuItem>
+                            )}
 
-                          {user.role === "DONOR" && (
-                            <DropdownMenuItem
-                              onClick={() =>
-                                setPendingAction({
-                                  type: "MAKE_VOLUNTEER",
-                                  user,
-                                })
-                              }
-                            >
-                              <HeartHandshake />
-                              Make Volunteer
-                            </DropdownMenuItem>
-                          )}
+                            {user.role === "DONOR" && (
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  setPendingAction({
+                                    type: "MAKE_VOLUNTEER",
+                                    user,
+                                  })
+                                }
+                              >
+                                <HeartHandshake />
+                                Make Volunteer
+                              </DropdownMenuItem>
+                            )}
 
-                          {!isAdmin && (
-                            <DropdownMenuItem
-                              onClick={() =>
-                                setPendingAction({ type: "MAKE_ADMIN", user })
-                              }
-                            >
-                              <ShieldCheck />
-                              Make Admin
-                            </DropdownMenuItem>
-                          )}
+                            {!isAdmin && (
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  setPendingAction({ type: "MAKE_ADMIN", user })
+                                }
+                              >
+                                <ShieldCheck />
+                                Make Admin
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuGroup>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>

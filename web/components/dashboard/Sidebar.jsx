@@ -72,13 +72,13 @@ const ROLE_MENUS = {
             href: "/donation-requests",
             icon: HeartHandshake,
         },
-        { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
         { name: "All Users", href: "/dashboard/all-users", icon: Users },
         {
             name: "All Blood Donation Requests",
             href: "/dashboard/all-blood-donation-request",
             icon: HeartHandshake,
         },
+        { name: "My Profile", href: "/dashboard/profile", icon: UserRound },
     ],
 };
 

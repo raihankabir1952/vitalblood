@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import Image from "next/image";
 import {
   MapPin,
@@ -12,19 +12,12 @@ import {
   UserRound,
   HeartHandshake,
 } from "lucide-react";
-import { useSession } from "@/lib/auth-client";
-import { toast } from "sonner";
 
 const API_URL = "http://localhost:5000/api/donations";
 
 const DonationRequestsPage = () => {
-  const router = useRouter();
-  const { data: session } = useSession();
-  const user = session?.user;
-
   const [requests, setRequests] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [loadingId, setLoadingId] = useState(null);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -68,68 +61,6 @@ const DonationRequestsPage = () => {
       isMounted = false;
     };
   }, [refreshKey]);
-
-  // Donor accepts a donation request
-  const handleAcceptRequest = async (request) => {
-    if (!user) {
-      toast.error("Please login to donate blood.");
-      router.push("/login");
-      return;
-    }
-
-    const requesterId = String(request.requesterId);
-    const currentUserId = String(user.id);
-
-    if (requesterId === currentUserId) {
-      toast.error("You cannot accept your own donation request.");
-      return;
-    }
-
-    const requestId = request.id || request._id;
-
-    try {
-      setLoadingId(requestId);
-
-      const token = sessionStorage.getItem("accessToken");
-
-      if (!token) {
-        throw new Error("Please login again.");
-      }
-
-      const response = await fetch(
-        `${API_URL}/${requestId}/accept`,
-        {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(
-          data.message || "Failed to accept donation request."
-        );
-      }
-
-      setRequests((prev) =>
-        prev.filter(
-          (item) =>
-            String(item.id || item._id) !== String(requestId)
-        )
-      );
-
-      toast.success("You have accepted this donation request!");
-    } catch (err) {
-      console.error("Accept donation request error:", err);
-      toast.error(err.message || "Something went wrong.");
-    } finally {
-      setLoadingId(null);
-    }
-  };
-
 
   const formatDate = (date) => {
     if (!date) return "Not specified";
@@ -230,9 +161,6 @@ const DonationRequestsPage = () => {
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {requests.map((request) => {
                 const requestId = request.id || request._id;
-
-                const isOwnRequest =
-                  String(request.requesterId) === String(user?.id);
 
                 return (
                   <div
@@ -337,22 +265,15 @@ const DonationRequestsPage = () => {
                       </div>
                     )}
 
-                    {/* Accept Button */}
+                    {/* View Details Link */}
                     <div className="mt-auto pt-6">
-                      <button
-                        type="button"
-                        disabled={
-                          isOwnRequest || loadingId === requestId
-                        }
-                        onClick={() => handleAcceptRequest(request)}
-                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#DC2626] disabled:cursor-not-allowed disabled:bg-gray-300"
+                      <Link
+                        href={`/donation-requests/${requestId}`}
+                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
                       >
-                        {loadingId === requestId
-                          ? "Accepting..."
-                          : isOwnRequest
-                            ? "Your Request"
-                            : "I Want to Donate"}
-                      </button>
+                        <HeartHandshake className="h-4 w-4" />
+                        View Details
+                      </Link>
                     </div>
                   </div>
                 );
