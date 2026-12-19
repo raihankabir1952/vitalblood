@@ -32,7 +32,7 @@ export const createFundingSession = async (user, amount) => {
 
     success_url: `${process.env.FRONTEND_URL}/funding/success?session_id={CHECKOUT_SESSION_ID}`,
 
-    cancel_url: `${process.env.FRONTEND_URL}/funding`,
+    cancel_url: `${process.env.FRONTEND_URL}/funding/cancel`,
   });
 
   return session;

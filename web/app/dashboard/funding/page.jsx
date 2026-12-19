@@ -144,6 +144,7 @@ const FundingPage = () => {
   }, [isPending, user?.id]);
 
   // Create Stripe Checkout Session
+
   const handleGiveFund = async (event) => {
     event.preventDefault();
 
@@ -151,6 +152,15 @@ const FundingPage = () => {
 
     if (!Number.isInteger(fundingAmount) || fundingAmount <= 0) {
       toast.error("Please enter a valid funding amount.");
+      return;
+    }
+
+    // Minimum funding validation
+    if (fundingAmount < 100) {
+      toast("😂 ভাই, এত কম! Stripe-ও একটু সম্মান চায়!", {
+        description: "Minimum funding amount is ৳100. ❤️",
+        duration: 3000,
+      });
       return;
     }
 
@@ -197,6 +207,7 @@ const FundingPage = () => {
       setPaying(false);
     }
   };
+
 
   if (isPending || loading) {
     return (

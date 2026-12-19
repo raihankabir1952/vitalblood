@@ -5,6 +5,7 @@ import {
     getFundingData,
 } from "./funding.service.js";
 
+
 // Create funding checkout session
 export const createFundingCheckout = async (req, res) => {
     try {
@@ -14,6 +15,13 @@ export const createFundingCheckout = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Please provide a valid funding amount.",
+            });
+        }
+
+        if (amount < 100) {
+            return res.status(400).json({
+                success: false,
+                message: "Minimum funding amount is ৳100.",
             });
         }
 
@@ -29,10 +37,11 @@ export const createFundingCheckout = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: "Failed to create checkout session.",
+            message: "Unable to start payment right now. Please try again.",
         });
     }
 };
+
 // Handle Stripe webhook
 export const handleFundingWebhook = async (req, res) => {
     const signature = req.headers["stripe-signature"];
@@ -65,20 +74,20 @@ export const handleFundingWebhook = async (req, res) => {
 };
 // Get all funding records and personal funding history
 export const getFundingDataController = async (req, res) => {
-  try {
-    const data = await getFundingData(req.user.id);
+    try {
+        const data = await getFundingData(req.user.id);
 
-    return res.status(200).json({
-      success: true,
-      message: "Funding data retrieved successfully.",
-      data,
-    });
-  } catch (error) {
-    console.error("Get funding data error:", error);
+        return res.status(200).json({
+            success: true,
+            message: "Funding data retrieved successfully.",
+            data,
+        });
+    } catch (error) {
+        console.error("Get funding data error:", error);
 
-    return res.status(500).json({
-      success: false,
-      message: "Failed to retrieve funding data.",
-    });
-  }
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve funding data.",
+        });
+    }
 };
