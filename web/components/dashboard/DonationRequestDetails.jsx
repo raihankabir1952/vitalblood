@@ -59,7 +59,9 @@ const DonationRequestDetails = ({
   backLabel,
   editHref = null,
 }) => {
-  const isInProgress = request.status === "INPROGRESS";
+  const showAssignedDonor =
+    (request.status === "INPROGRESS" || request.status === "DONE") &&
+    Boolean(request.donorName || request.donorEmail);
 
   return (
     <div className="space-y-6">
@@ -179,10 +181,10 @@ const DonationRequestDetails = ({
             Donor Information
           </h2>
 
-          {isInProgress && request.donorName ? (
+          {showAssignedDonor ? (
             <div className="mt-5 space-y-4">
               <InfoRow icon={UserRound} label="Donor Name">
-                {request.donorName}
+                {request.donorName || "—"}
               </InfoRow>
 
               <InfoRow icon={Phone} label="Donor Phone">
@@ -195,7 +197,9 @@ const DonationRequestDetails = ({
             </div>
           ) : (
             <p className="mt-5 rounded-xl bg-[#F5F0E8] px-4 py-6 text-center text-sm text-gray-600">
-              No donor is currently assigned to this request.
+              {request.status === "PENDING"
+                ? "No donor has accepted this request yet."
+                : "No donor is currently assigned to this request."}
             </p>
           )}
         </div>

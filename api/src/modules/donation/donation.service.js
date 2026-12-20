@@ -104,7 +104,7 @@ export const getMyDonations = async (requesterId) => {
     .sort({ createdAt: -1 })
     .toArray();
 
-  return requests;
+  return attachDonorInfo(requests);
 };
 //Delete donor's own donation request
 export const deleteMyDonation = async (requestId, requesterId) => {
@@ -122,7 +122,13 @@ export const getDonationById = async (requestId, requesterId) => {
     requesterId,
   });
 
-  return request;
+  if (!request) {
+    return null;
+  }
+
+  const [requestWithDonor] = await attachDonorInfo([request]);
+
+  return requestWithDonor;
 };
 // Update donor's own donation request
 export const updateMyDonation = async (
@@ -187,7 +193,13 @@ export const getDonationByIdForStaff = async (requestId) => {
     _id: new ObjectId(requestId),
   });
 
-  return request;
+  if (!request) {
+    return null;
+  }
+
+  const [requestWithDonor] = await attachDonorInfo([request]);
+
+  return requestWithDonor;
 };
 // Update donation request (Admin only)
 export const updateDonationByAdmin = async (

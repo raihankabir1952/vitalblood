@@ -285,6 +285,8 @@ const DonationRequestsTable = ({
                   upazila: request.donorUpazila,
                 };
 
+                const donorName = request.donorName || request.donor?.name;
+
                 const hasDonorInfo = Boolean(
                   donor &&
                     (donor.name ||
@@ -326,7 +328,17 @@ const DonationRequestsTable = ({
                     </TableCell>
 
                     <TableCell className="px-4 py-4 whitespace-normal">
-                      {hasDonorInfo ? (
+                      {isDonor ? (
+                        donorName ? (
+                          <span className="text-sm font-semibold text-[#252525]">
+                            {donorName}
+                          </span>
+                        ) : (
+                          <span className="text-sm text-gray-400">
+                            Not assigned
+                          </span>
+                        )
+                      ) : hasDonorInfo ? (
                         <div className="min-w-[170px] space-y-1 text-sm">
                           <p className="font-semibold text-[#252525]">
                             {donor.name || "—"}

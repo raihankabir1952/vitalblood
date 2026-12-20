@@ -200,7 +200,7 @@ console.log("Upload Result:", JSON.stringify(uploadResult, null, 2));
         id: toastId,
       });
 
-      window.location.href = "/login";
+      window.location.href = "/dashboard";
     } catch (error) {
       console.error("Registration error:", error);
 
