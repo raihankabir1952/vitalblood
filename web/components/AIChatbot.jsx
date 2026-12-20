@@ -41,7 +41,7 @@ export default function AIChatbot() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/api/ai/chat`, {
+      const response = await fetch(`${API_URL}/ai/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -62,6 +62,8 @@ export default function AIChatbot() {
         { role: "assistant", content: result.reply },
       ]);
     } catch (error) {
+      console.error("Chatbot Error:", error);
+
       setMessages((prev) => [
         ...prev,
         {
