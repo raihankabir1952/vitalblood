@@ -31,6 +31,23 @@ const inputClass =
 const selectClass =
   "h-10 w-full bg-white focus-visible:border-[#7F1D1D] focus-visible:ring-[#7F1D1D]/20";
 
+const getFreshAccessToken = async () => {
+  const apiUrl =
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+  const response = await fetch(`${apiUrl}/auth/token`, {
+    method: "POST",
+    credentials: "include",
+  });
+  const data = await response.json();
+
+  if (!response.ok || !data.token) {
+    throw new Error(data.message || "Please login again.");
+  }
+
+  sessionStorage.setItem("accessToken", data.token);
+  return data.token;
+};
+
 const initialFormState = {
   recipientName: "",
   recipientDistrict: "",
@@ -185,9 +202,12 @@ const DonationRequestForm = ({
       return;
     }
 
-    const token = sessionStorage.getItem("accessToken");
+    let token;
 
-    if (!token) {
+    try {
+      token = await getFreshAccessToken();
+    } catch (error) {
+      sessionStorage.removeItem("accessToken");
       toast.error("Please login again.");
       router.push("/login");
       return;

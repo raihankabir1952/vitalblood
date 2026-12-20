@@ -237,6 +237,8 @@ const Sidebar = () => {
                 return;
             }
 
+            sessionStorage.removeItem("accessToken");
+
             toast.success("Logged out successfully!", {
                 id: toastId,
             });

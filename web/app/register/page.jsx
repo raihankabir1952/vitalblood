@@ -196,6 +196,21 @@ console.log("Upload Result:", JSON.stringify(uploadResult, null, 2));
         return;
       }
 
+      const apiUrl =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+      const tokenResponse = await fetch(`${apiUrl}/auth/token`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const tokenData = await tokenResponse.json();
+
+      if (!tokenResponse.ok || !tokenData.token) {
+        sessionStorage.removeItem("accessToken");
+        throw new Error(tokenData.message || "Failed to generate token.");
+      }
+
+      sessionStorage.setItem("accessToken", tokenData.token);
+
       toast.success("Account created successfully!", {
         id: toastId,
       });

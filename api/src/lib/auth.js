@@ -9,6 +9,13 @@ export const auth = betterAuth({
     client,
   }),
 
+  // advanced: {
+  //   defaultCookieAttributes: {
+  //     sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  //     secure: process.env.NODE_ENV === "production",
+  //   },
+  // },
+
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
   trustedOrigins: (
