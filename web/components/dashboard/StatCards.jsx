@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { Users, Wallet, HeartHandshake } from "lucide-react";
 import { toast } from "sonner";
 
-const API_URL = "http://localhost:5000/api/statistics";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
+  }/statistics`;
 
 const StatCards = () => {
   const [stats, setStats] = useState({
