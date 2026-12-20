@@ -3,60 +3,67 @@ import { ObjectId } from "mongodb";
 
 const OBJECT_ID_PATTERN = /^[0-9a-fA-F]{24}$/;
 
-// Safely convert a stored donor reference to a 24-character hex ID.
-const normalizeDonorId = (donorId) => {
-  if (!donorId) return null;
+// Safely convert a stored user reference to a 24-character hex ID.
+const normalizeUserId = (userId) => {
+  if (!userId) return null;
 
-  if (donorId instanceof ObjectId) {
-    return donorId.toHexString();
+  let id = userId;
+
+  if (userId instanceof ObjectId) {
+    id = userId.toHexString();
+  } else if (
+    typeof userId === "object" &&
+    typeof userId.toHexString === "function"
+  ) {
+    try {
+      id = userId.toHexString();
+    } catch {
+      return null;
+    }
   }
 
-  if (typeof donorId === "object" && typeof donorId.toHexString === "function") {
-    return donorId.toHexString();
-  }
+  if (typeof id !== "string") return null;
 
-  const id = typeof donorId === "string" ? donorId.trim() : String(donorId);
+  const normalizedId = id.trim().toLowerCase();
 
-  return OBJECT_ID_PATTERN.test(id) ? id.toLowerCase() : null;
+  return OBJECT_ID_PATTERN.test(normalizedId) ? normalizedId : null;
 };
 
-// Attach safe donor details from the user collection without exposing sensitive data.
-const attachDonorInfo = async (requests) => {
+// Attach safe requester and donor details from the user collection.
+// Stored snapshot fields remain as fallbacks when a user no longer exists.
+const attachUserInfo = async (requests) => {
   if (!requests.length) return requests;
 
-  const donorIds = [
-    ...new Set(requests.map((request) => normalizeDonorId(request.donorId)).filter(Boolean)),
+  const userIds = [
+    ...new Set(
+      requests
+        .flatMap((request) => [
+          normalizeUserId(request.requesterId),
+          normalizeUserId(request.donorId),
+        ])
+        .filter(Boolean)
+    ),
   ];
 
-  if (!donorIds.length) {
-    return requests.map((request) => ({
-      ...request,
-      donor: null,
-      donorName: null,
-      donorEmail: null,
-      donorBloodGroup: null,
-      donorDistrict: null,
-      donorUpazila: null,
-    }));
-  }
+  const users = userIds.length
+    ? await db
+        .collection("user")
+        .find(
+          { _id: { $in: userIds.map((id) => new ObjectId(id)) } },
+          {
+            projection: {
+              name: 1,
+              email: 1,
+              bloodGroup: 1,
+              district: 1,
+              upazila: 1,
+            },
+          }
+        )
+        .toArray()
+    : [];
 
-  const users = await db
-    .collection("user")
-    .find(
-      { _id: { $in: donorIds.map((id) => new ObjectId(id)) } },
-      {
-        projection: {
-          name: 1,
-          email: 1,
-          bloodGroup: 1,
-          district: 1,
-          upazila: 1,
-        },
-      }
-    )
-    .toArray();
-
-  const donorMap = new Map(
+  const userMap = new Map(
     users.map((user) => [
       user._id.toString().toLowerCase(),
       {
@@ -70,14 +77,21 @@ const attachDonorInfo = async (requests) => {
   );
 
   return requests.map((request) => {
-    const donorId = normalizeDonorId(request.donorId);
-    const donor = donorId ? donorMap.get(donorId) || null : null;
+    const requesterId = normalizeUserId(request.requesterId);
+    const requester = requesterId
+      ? userMap.get(requesterId) || null
+      : null;
+
+    const donorId = normalizeUserId(request.donorId);
+    const donor = donorId ? userMap.get(donorId) || null : null;
 
     return {
       ...request,
+      requesterName: requester?.name || request.requesterName || null,
+      requesterEmail: requester?.email || request.requesterEmail || null,
       donor,
-      donorName: donor?.name || null,
-      donorEmail: donor?.email || null,
+      donorName: donor?.name || request.donorName || null,
+      donorEmail: donor?.email || request.donorEmail || null,
       donorBloodGroup: donor?.bloodGroup || null,
       donorDistrict: donor?.district || null,
       donorUpazila: donor?.upazila || null,
@@ -104,7 +118,7 @@ export const getMyDonations = async (requesterId) => {
     .sort({ createdAt: -1 })
     .toArray();
 
-  return attachDonorInfo(requests);
+  return attachUserInfo(requests);
 };
 //Delete donor's own donation request
 export const deleteMyDonation = async (requestId, requesterId) => {
@@ -126,7 +140,7 @@ export const getDonationById = async (requestId, requesterId) => {
     return null;
   }
 
-  const [requestWithDonor] = await attachDonorInfo([request]);
+  const [requestWithDonor] = await attachUserInfo([request]);
 
   return requestWithDonor;
 };
@@ -159,7 +173,7 @@ export const getAllDonations = async () => {
     .sort({ createdAt: -1 })
     .toArray();
 
-  return attachDonorInfo(requests);
+  return attachUserInfo(requests);
 };
 // Get public pending donation requests
 export const getPublicDonations = async () => {
@@ -169,7 +183,7 @@ export const getPublicDonations = async () => {
     .sort({ createdAt: -1 })
     .toArray();
 
-  return requests;
+  return attachUserInfo(requests);
 };
 // Update donation request status
 export const updateDonationStatus = async (requestId, status) => {
@@ -197,7 +211,7 @@ export const getDonationByIdForStaff = async (requestId) => {
     return null;
   }
 
-  const [requestWithDonor] = await attachDonorInfo([request]);
+  const [requestWithDonor] = await attachUserInfo([request]);
 
   return requestWithDonor;
 };

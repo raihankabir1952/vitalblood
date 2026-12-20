@@ -53,7 +53,7 @@ const FundingTable = ({ fundings, emptyMessage }) => {
               className="border-b border-gray-100 text-sm text-gray-700 last:border-0 hover:bg-gray-50"
             >
               <td className="px-4 py-4 font-medium text-gray-900">
-                {funding.userName}
+                {funding.userName || "Unknown User"}
               </td>
 
               <td className="px-4 py-4">

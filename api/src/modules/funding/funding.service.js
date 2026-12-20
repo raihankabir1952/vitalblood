@@ -89,8 +89,37 @@
 
 //new code for deployment
 
+import { ObjectId } from "mongodb";
 import { stripe } from "../../config/stripe.js";
 import { db } from "../../config/db.js";
+
+const OBJECT_ID_PATTERN = /^[0-9a-fA-F]{24}$/;
+
+// Safely convert a stored user reference to a 24-character hex ID.
+const normalizeUserId = (userId) => {
+  if (!userId) return null;
+
+  let id = userId;
+
+  if (userId instanceof ObjectId) {
+    id = userId.toHexString();
+  } else if (
+    typeof userId === "object" &&
+    typeof userId.toHexString === "function"
+  ) {
+    try {
+      id = userId.toHexString();
+    } catch {
+      return null;
+    }
+  }
+
+  if (typeof id !== "string") return null;
+
+  const normalizedId = id.trim().toLowerCase();
+
+  return OBJECT_ID_PATTERN.test(normalizedId) ? normalizedId : null;
+};
 
 // Frontend URL based on environment
 const FRONTEND_URL =
@@ -164,11 +193,57 @@ export const getFundingData = async (userId) => {
     .sort({ createdAt: -1 })
     .toArray();
 
-  const myFundings = allFundings.filter(
-    (funding) => funding.userId === userId
+  const userIds = [
+    ...new Set(
+      allFundings
+        .map((funding) => normalizeUserId(funding.userId))
+        .filter(Boolean)
+    ),
+  ];
+
+  const users = userIds.length
+    ? await db
+        .collection("user")
+        .find(
+          { _id: { $in: userIds.map((id) => new ObjectId(id)) } },
+          { projection: { name: 1, email: 1 } }
+        )
+        .toArray()
+    : [];
+
+  const userMap = new Map(
+    users.map((user) => [
+      user._id.toString().toLowerCase(),
+      {
+        name: user.name || null,
+        email: user.email || null,
+      },
+    ])
   );
 
-  const totalFunds = allFundings.reduce(
+  const enrichedFundings = allFundings.map((funding) => {
+    const normalizedUserId = normalizeUserId(funding.userId);
+    const currentUser = normalizedUserId
+      ? userMap.get(normalizedUserId) || null
+      : null;
+
+    return {
+      ...funding,
+      userName: currentUser?.name || funding.userName || null,
+      userEmail: currentUser?.email || funding.userEmail || null,
+    };
+  });
+
+  const normalizedCurrentUserId = normalizeUserId(userId);
+
+  const myFundings = normalizedCurrentUserId
+    ? enrichedFundings.filter(
+        (funding) =>
+          normalizeUserId(funding.userId) === normalizedCurrentUserId
+      )
+    : [];
+
+  const totalFunds = enrichedFundings.reduce(
     (total, funding) => total + funding.amount,
     0
   );
@@ -179,7 +254,7 @@ export const getFundingData = async (userId) => {
   );
 
   return {
-    allFundings,
+    allFundings: enrichedFundings,
     myFundings,
     totalFunds,
     myTotalFunds,

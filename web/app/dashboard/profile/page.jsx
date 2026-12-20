@@ -34,7 +34,7 @@ const API_URL =
   "http://localhost:5000";
 
 const ProfilePage = () => {
-  const { data: session, isPending } = useSession();
+  const { data: session, isPending, refetch } = useSession();
 
   const [profile, setProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -280,6 +280,9 @@ const ProfilePage = () => {
       setSelectedImage(null);
       setImagePreview("");
       setIsEditing(false);
+
+      // Refresh the Better Auth session so shared UI uses the new name immediately
+      await refetch();
 
       toast.success("Profile updated successfully!");
     } catch (error) {
