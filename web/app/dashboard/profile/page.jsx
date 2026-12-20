@@ -29,7 +29,9 @@ import {
 
 import { BLOOD_GROUPS } from "@/lib/donation-constants";
 
-const API_URL = "http://localhost:5000";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") ||
+  "http://localhost:5000";
 
 const ProfilePage = () => {
   const { data: session, isPending } = useSession();
@@ -599,8 +601,8 @@ const ProfilePage = () => {
                 <p className="mt-1 text-sm font-semibold text-[#252525]">
                   {profile.district || profile.upazila
                     ? [profile.upazila, profile.district]
-                        .filter(Boolean)
-                        .join(", ")
+                      .filter(Boolean)
+                      .join(", ")
                     : "—"}
                 </p>
               </div>

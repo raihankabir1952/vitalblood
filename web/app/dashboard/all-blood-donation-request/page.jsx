@@ -8,7 +8,7 @@ import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import DonationRequestsTable from "@/components/dashboard/DonationRequestsTable";
 import RoleGuardMessage from "@/components/dashboard/RoleGuardMessage";
 
-const API_URL = "http://localhost:5000/api/donations";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/donations`;
 
 const AllBloodDonationRequestsPage = () => {
   const { data: session, isPending } = useSession();

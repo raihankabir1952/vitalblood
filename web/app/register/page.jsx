@@ -155,17 +155,17 @@ export default function RegisterPage() {
         const uploadData = new FormData();
         uploadData.append("image", avatar);
 
-        const uploadResponse = await fetch(
-          "http://localhost:5000/api/upload/image",
-          {
-            method: "POST",
-            body: uploadData,
-          }
-        );
+        const API_URL =
+          process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
+        const uploadResponse = await fetch(`${API_URL}/upload/image`, {
+          method: "POST",
+          body: uploadData,
+        });
 
         const uploadResult = await uploadResponse.json();
         console.log("Upload Status:", uploadResponse.status);
-console.log("Upload Result:", JSON.stringify(uploadResult, null, 2));
+        console.log("Upload Result:", JSON.stringify(uploadResult, null, 2));
 
         if (!uploadResponse.ok || !uploadResult.success) {
           throw new Error(
@@ -202,6 +202,7 @@ console.log("Upload Result:", JSON.stringify(uploadResult, null, 2));
         method: "POST",
         credentials: "include",
       });
+      
       const tokenData = await tokenResponse.json();
 
       if (!tokenResponse.ok || !tokenData.token) {

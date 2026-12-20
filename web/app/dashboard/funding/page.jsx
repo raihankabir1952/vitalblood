@@ -7,7 +7,7 @@ import { useSession } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-const API_URL = "http://localhost:5000/api/funding";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/funding`;
 
 // Format BDT amount
 const formatAmount = (amount) => {

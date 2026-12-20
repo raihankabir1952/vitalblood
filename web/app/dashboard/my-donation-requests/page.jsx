@@ -41,15 +41,15 @@ const MyDonationRequestsPage = () => {
           throw new Error("Authentication token not found. Please login again.");
         }
 
-        const response = await fetch(
-          "http://localhost:5000/api/donations/my-requests",
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const API_URL =
+          process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
+        const response = await fetch(`${API_URL}/donations/my-requests`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         const data = await response.json();
 
@@ -110,15 +110,15 @@ const MyDonationRequestsPage = () => {
       throw new Error("Please login again.");
     }
 
-    const response = await fetch(
-      `http://localhost:5000/api/donations/${id}`,
-      {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+    const API_URL =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
+    const response = await fetch(`${API_URL}/donations/${id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
     const result = await response.json();
 
@@ -181,9 +181,9 @@ const MyDonationRequestsPage = () => {
             isBlocked
               ? null
               : {
-                  label: "Create Donation Request",
-                  href: "/dashboard/create-donation-request",
-                }
+                label: "Create Donation Request",
+                href: "/dashboard/create-donation-request",
+              }
           }
         />
       )}

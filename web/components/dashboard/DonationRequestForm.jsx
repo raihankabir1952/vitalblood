@@ -77,26 +77,26 @@ const DonationRequestForm = ({
     ...initialFormState,
     ...(initialData
       ? {
-          recipientName: initialData.recipientName || "",
-          recipientDistrict: String(
-            districts.find(
-              (district) =>
-                district.name === initialData.recipientDistrict
-            )?.id || ""
-          ),
-          recipientUpazila: String(
-            upazilas.find(
-              (upazila) =>
-                upazila.name === initialData.recipientUpazila
-            )?.id || ""
-          ),
-          hospitalName: initialData.hospitalName || "",
-          fullAddress: initialData.fullAddress || "",
-          bloodGroup: initialData.bloodGroup || "",
-          donationDate: initialData.donationDate || "",
-          donationTime: initialData.donationTime || "",
-          requestMessage: initialData.requestMessage || "",
-        }
+        recipientName: initialData.recipientName || "",
+        recipientDistrict: String(
+          districts.find(
+            (district) =>
+              district.name === initialData.recipientDistrict
+          )?.id || ""
+        ),
+        recipientUpazila: String(
+          upazilas.find(
+            (upazila) =>
+              upazila.name === initialData.recipientUpazila
+          )?.id || ""
+        ),
+        hospitalName: initialData.hospitalName || "",
+        fullAddress: initialData.fullAddress || "",
+        bloodGroup: initialData.bloodGroup || "",
+        donationDate: initialData.donationDate || "",
+        donationTime: initialData.donationTime || "",
+        requestMessage: initialData.requestMessage || "",
+      }
       : {}),
   }));
 
@@ -241,11 +241,14 @@ const DonationRequestForm = ({
       requestMessage: formData.requestMessage.trim(),
     };
 
+    const API_URL =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+
     const url = isEdit
       ? isAdmin
-        ? `http://localhost:5000/api/donations/admin/${initialData.id}`
-        : `http://localhost:5000/api/donations/${initialData.id}`
-      : "http://localhost:5000/api/donations";
+        ? `${API_URL}/donations/admin/${initialData.id}`
+        : `${API_URL}/donations/${initialData.id}`
+      : `${API_URL}/donations`;
 
     const method = isEdit ? "PUT" : "POST";
 
