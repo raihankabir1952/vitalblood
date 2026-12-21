@@ -66,8 +66,7 @@ export default function LoginPage() {
       }
 
       // Generate JWT Token
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-      const response = await fetch(`${apiUrl}/auth/token`, {
+      const response = await fetch("/api/auth/token", {
         method: "POST",
         credentials: "include",
       });
