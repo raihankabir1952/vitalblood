@@ -11,7 +11,10 @@ import {
   ChevronLeft,
   ChevronRight,
   HeartHandshake,
+  Download,
+  LoaderCircle,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +34,7 @@ import {
 
 import districtsJson from "@/data/districts.json";
 import upazilasJson from "@/data/upazilas.json";
+import { downloadDonorsPdf } from "@/lib/export-donors-pdf";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
@@ -77,6 +81,7 @@ const DonorsPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const selectedDistrict = districts.find(
     (district) => district.name === filters.district
@@ -208,9 +213,34 @@ const DonorsPage = () => {
     setRefreshKey((prev) => prev + 1);
   };
 
+  const handleDownloadPdf = async () => {
+    if (donors.length === 0) {
+      toast.error("No donors to export.");
+      return;
+    }
+
+    setIsDownloading(true);
+
+    try {
+      await downloadDonorsPdf({
+        donors,
+        page,
+        totalPages: pagination.totalPages || 1,
+        total: pagination.total,
+      });
+    } catch (error) {
+      console.error("Download donors PDF error:", error);
+      toast.error("Failed to generate PDF. Please try again.");
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   const totalPages = Math.max(1, pagination.totalPages);
   const firstDonor = (page - 1) * PAGE_SIZE + 1;
   const lastDonor = Math.min(page * PAGE_SIZE, pagination.total);
+  const canDownloadPdf =
+    !isLoading && !error && donors.length > 0 && !isDownloading;
 
   return (
     <main className="min-h-screen bg-[#F5F0E8] pb-16">
@@ -257,13 +287,29 @@ const DonorsPage = () => {
               </p>
             </div>
 
-            <span className="w-fit rounded-full bg-[#7F1D1D]/10 px-4 py-2 text-sm font-semibold text-[#7F1D1D]">
-              {isLoading
-                ? "Loading donors..."
-                : `${pagination.total} Donor${
-                    pagination.total === 1 ? "" : "s"
-                  }`}
-            </span>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <span className="w-fit rounded-full bg-[#7F1D1D]/10 px-4 py-2 text-sm font-semibold text-[#7F1D1D]">
+                {isLoading
+                  ? "Loading donors..."
+                  : `${pagination.total} Donor${
+                      pagination.total === 1 ? "" : "s"
+                    }`}
+              </span>
+
+              <Button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={!canDownloadPdf}
+                className="h-10 w-full bg-[#7F1D1D] px-4 text-white hover:bg-[#DC2626] sm:w-auto"
+              >
+                {isDownloading ? (
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                {isDownloading ? "Generating PDF..." : "Download PDF"}
+              </Button>
+            </div>
           </div>
 
           {/* Search and Filters */}
