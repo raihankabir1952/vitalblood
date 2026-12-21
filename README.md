@@ -1,137 +1,230 @@
 # 🩸 VitalBlood
-### Connecting Blood Donors. Saving Lives.
+### Every Drop Counts. Every Life Matters.
 
-VitalBlood is a blood donation platform designed to connect blood donors with people in need. It provides a simple and accessible way to create donation requests, find available donors, manage donation activities, and support the community.
+**VitalBlood** is a blood donation management platform that connects blood donors with people in need. It simplifies donor discovery, donation request management, and funding contributions through a centralized platform.
 
-Built with modern web technologies, VitalBlood aims to make blood donation more organized, accessible, and efficient.
+The platform provides dedicated dashboards for Admins, Volunteers, and Donors, making blood donation activities easier to manage and coordinate.
+
+<p align="center">
+  <a href="https://vitalblood-8ojh.vercel.app/">
+    <img src="https://img.shields.io/badge/🌐_Live_Website-VitalBlood-7F1D1D?style=for-the-badge" alt="Live Website"/>
+  </a>
+  <a href="https://github.com/raihankabir1952/vitalblood">
+    <img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub Repository"/>
+  </a>
+</p>
+
+---
+
+## 🌐 Project Links
+
+| Resource | Link |
+|---|---|
+| 🌍 Live Website | [VitalBlood](https://vitalblood-8ojh.vercel.app/) |
+| ⚙️ Backend API | [API Server](https://vitalblood.vercel.app/) |
+| 💻 Frontend Source Code | [View Frontend](https://github.com/raihankabir1952/vitalblood/tree/master/web) |
+| 🖥️ Backend Source Code | [View Backend](https://github.com/raihankabir1952/vitalblood/tree/master/api) |
+| 📦 GitHub Repository | [VitalBlood Repository](https://github.com/raihankabir1952/vitalblood) |
 
 ---
 
 ## ✨ Key Features
 
-- 🔐 **Authentication:** Secure user authentication and JWT-protected API access.
-- 👥 **Role-Based Access:** Separate permissions for Admin, Volunteer, and Donor.
-- 🩸 **Blood Donation Requests:** Create, browse, accept, and manage blood donation requests.
-- 📊 **Dashboard:** Role-specific dashboards with donation statistics and activity summaries.
-- 👤 **User Management:** Admin can manage users and block or unblock accounts.
-- 💳 **Funding System:** Support the platform through secure Stripe payments.
-- 🤖 **AI Blood Donation Assistant:** Gemini-powered chatbot for donor eligibility, preparation, donation procedures, and aftercare.
-- 📍 **Location-Based Information:** District and Upazila selection for donation requests.
-- 🖼️ **Image Upload:** Profile image upload using ImgBB.
-- 📱 **Responsive Design:** User-friendly interface across different screen sizes.
+### 🔐 Authentication & User Management
+- Secure user registration and login using Better Auth.
+- JWT-based API authentication and authorization.
+- Role-based access control.
+- User profile management.
+- Admin can manage users and block or unblock accounts.
+- New users are assigned the default DONOR role.
 
----
+### 🩸 Blood Donor Search
+- Search donors by blood group.
+- Filter donors by district and upazila.
+- View available donor information.
+- Download search results as PDF.
+- Responsive donor search interface.
 
-## 🛠️ Tech Stack
+### 📝 Blood Donation Management
+- Create and manage blood donation requests.
+- View public donation requests.
+- Manage personal donation requests.
+- Eligible donors can accept available requests.
+- Admins and Volunteers can manage request statuses.
+- Track requests through PENDING, INPROGRESS, DONE, and CANCELED statuses.
 
-<p align="center">
-  <strong>Frontend</strong>
-</p>
+### 👥 Role-Based Dashboard
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=nextjs,react,js,tailwind" />
-</p>
+**👑 Admin Dashboard**
+- Manage all registered users.
+- Manage blood donation requests.
+- Monitor donation statistics.
+- View funding statistics.
+- Monitor platform activities.
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=html,css" />
-</p>
+**🤝 Volunteer Dashboard**
+- View and manage donation requests.
+- Update donation request statuses.
+- Monitor donation activities.
 
-<p align="center">
-  <strong>Backend & Database</strong>
-</p>
+**❤️ Donor Dashboard**
+- View personal donation requests.
+- Create new donation requests.
+- Accept available donation requests.
+- Manage personal profile.
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=nodejs,express,mongodb" />
-</p>
+### 💳 Funding & Payment
+- Stripe payment integration.
+- Funding support from all three user roles.
+- Secure Stripe Checkout.
+- Payment verification through Stripe Webhooks.
+- Funding history and transaction records.
+- Funding statistics.
 
-<p align="center">
-  <strong>Tools & Services</strong>
-</p>
+### 🤖 AI Chatbot
+- Integrated Google Gemini AI.
+- AI-powered user assistance.
+- Interactive chatbot experience.
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=git,github,vscode" />
-</p>
+### 📊 Dashboard Analytics
+- Monthly donation statistics.
+- Monthly funding statistics.
+- Donation status overview.
+- User role distribution.
+- Visual charts and reports.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Better%20Auth-Authentication-black?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Stripe-Payments-635BFF?style=for-the-badge&logo=stripe&logoColor=white" />
-  <img src="https://img.shields.io/badge/Google%20Gemini-AI-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white" />
-  <img src="https://img.shields.io/badge/ImgBB-Image%20Hosting-1E90FF?style=for-the-badge" />
-</p>
+### 👤 Profile Management
+- View and update personal information.
+- Upload profile images.
+- Manage blood group and location information.
+
+### 📄 PDF Export
+- Export donor search results as PDF.
+- Organized donor information in a structured table.
+- Includes generation date, result count, and page information.
 
 ---
 
 ## 👥 User Roles
 
-| Role | Permissions |
+| Role | Responsibilities |
 |---|---|
-| **Donor** | Create donation requests, accept available requests, manage personal requests, and contribute funding. |
-| **Volunteer** | Manage donation request statuses and assist with donation activities. |
-| **Admin** | Manage users, donation requests, platform activities, and administrative operations. |
+| 👑 **ADMIN** | Full platform management, user management, donation requests, and funding statistics. |
+| 🤝 **VOLUNTEER** | Monitor and manage blood donation requests. |
+| ❤️ **DONOR** | Search donors, create donation requests, and accept available requests. |
 
 ---
 
-## 🤖 AI Blood Donation Assistant
+## 🛠️ Technology Stack
 
-VitalBlood includes an AI-powered assistant using Google Gemini.
+### 🎨 Frontend
 
-It helps users understand:
+| Technology | Purpose |
+|---|---|
+| ⚛️ React.js | UI development |
+| ▲ Next.js | Frontend framework |
+| 🎨 Tailwind CSS | Styling |
+| 🧩 shadcn/ui | UI components |
+| ✨ Framer Motion | Animations |
+| 🔔 Sonner | Notifications |
+| 📄 jsPDF | PDF generation |
+| 📋 jsPDF-AutoTable | PDF table generation |
 
-- Blood donor eligibility
-- Preparation before donating blood
-- The blood donation process
-- Post-donation care
-- General blood donation safety
+### ⚙️ Backend
 
-The assistant provides educational information and encourages users to consult healthcare professionals for personal medical advice. Final donation eligibility is determined by qualified donation staff.
+| Technology | Purpose |
+|---|---|
+| 🟢 Node.js | JavaScript runtime |
+| 🚂 Express.js | Backend framework |
+| 🍃 MongoDB | Database |
+| 🔑 Better Auth | Authentication |
+| 🎫 JWT | API authorization |
+
+### 🔌 Third-Party Services
+
+| Service | Purpose |
+|---|---|
+| 💳 Stripe | Payment processing |
+| 🖼️ ImgBB | Image hosting |
+| 🤖 Google Gemini AI | AI chatbot |
+
+### 🚀 Deployment
+- ▲ Vercel (Frontend)
+- ▲ Vercel (Backend)
 
 ---
 
-## 💻 Project Structure
+## 🧠 Technical Challenges & Solutions
 
-```text
-VitalBlood/
-│
-├── api/                  # Express.js Backend
-│   └── src/
-│       ├── config/
-│       ├── middleware/
-│       └── modules/
-│
-├── web/                  # Next.js Frontend
-│   ├── app/
-│   ├── components/
-│   ├── hooks/
-│   └── lib/
-│
-└── README.md
-```
+During development, several technical challenges were encountered and resolved.
+
+### 1. Authentication & JWT Management
+**Challenge:** Maintaining authenticated API access and handling user sessions correctly across different accounts.
+
+**Solution:** Implemented Better Auth, JWT verification middleware, and role-based authorization to protect private API routes.
+
+### 2. Production API Configuration
+**Challenge:** Some frontend API requests were using localhost URLs, causing failures after deployment.
+
+**Solution:** Replaced hardcoded API URLs with environment-based configuration to support both local development and production.
+
+### 3. Donation Request Access & Status Management
+**Challenge:** Managing request availability, donor acceptance, and status transitions while preventing unauthorized or invalid actions.
+
+**Solution:** Implemented backend validation and role-based restrictions for donation request operations.
+
+### 4. Stripe Payment Integration
+**Challenge:** Handling payment completion and ensuring successful transactions were recorded correctly.
+
+**Solution:** Integrated Stripe Checkout and Webhooks to verify payments and store successful funding records in MongoDB.
+
+### 5. Consistent User Information
+**Challenge:** User name changes could cause inconsistent names in donation and funding history.
+
+**Solution:** Improved data handling to retrieve current user information from the user collection when displaying related records.
+
+### 6. Production & Responsive Testing
+**Challenge:** API requests, authentication, and application behavior needed to work consistently across desktop and mobile devices.
+
+**Solution:** Tested production functionality across different devices and improved API configuration and request handling.
 
 ---
 
-## ⚙️ Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
+- 📦 Node.js
+- 📦 npm
+- 🍃 MongoDB
 
-- Node.js
-- MongoDB
-- npm
-
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
-cd VitalBlood
+git clone https://github.com/raihankabir1952/vitalblood.git
+cd vitalblood
 ```
 
-### 2. Setup Backend
+### 2. Backend Setup
 
 ```bash
 cd api
 npm install
 ```
 
-Configure the required environment variables in `api/.env`, including MongoDB, authentication, Stripe, Gemini, and image upload credentials.
+Create a `.env` file inside the `api` directory:
+
+```env
+PORT=5000
+MONGODB_URI=
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=
+JWT_SECRET=
+FRONTEND_URL=
+IMGBB_API_KEY=
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+GEMINI_API_KEY=
+```
 
 Start the backend:
 
@@ -139,7 +232,7 @@ Start the backend:
 npm run dev
 ```
 
-### 3. Setup Frontend
+### 3. Frontend Setup
 
 Open another terminal:
 
@@ -148,7 +241,13 @@ cd web
 npm install
 ```
 
-Configure the frontend environment variables in `web/.env.local`.
+Create a `.env.local` file inside the `web` directory:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
+```
+
+Configure any additional environment variables required by your frontend setup.
 
 Start the frontend:
 
@@ -156,34 +255,44 @@ Start the frontend:
 npm run dev
 ```
 
-The application will be available at:
-
-```text
-http://localhost:3000
-```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 🔒 Security & Access Control
+## 🔮 Future Work
 
-- JWT-based API authentication.
-- Role-based authorization.
-- Active and blocked user status management.
-- Protected donation and funding operations.
-- Secure Stripe checkout and webhook integration.
+- 🤝 **Become a Volunteer:** Allow registered donors to apply for the Volunteer role.
+- ✅ **Admin Approval System:** Enable Admins to review, approve, or reject volunteer applications.
+- 🔔 **Notification System:** Introduce notifications for donation requests and application updates.
+- 📍 **Location-Based Improvements:** Improve donor discovery using location-based features.
+- 📈 **Advanced Analytics:** Add more detailed platform reports and insights.
+
+---
+
+## ❤️ Our Mission
+
+We believe every drop of blood can make a difference.
+
+VitalBlood aims to make blood donation easier, faster, and more accessible by connecting donors with people who need help.
+
+<h2 align="center">🩸 Every Drop Counts. Every Life Matters.</h2>
 
 ---
 
-## 🚀 Project Status
-
-**Ongoing Development**
-
-VitalBlood is continuously evolving. New features, improvements, and optimizations will be added as development progresses.
-
----
+## 👨‍💻 About the Developer
 
 <p align="center">
-  <strong>❤️ Every Drop Counts. Every Donor Matters.</strong>
-  <br/>
-  <em>Built with care to make blood donation easier and more accessible.</em>
+  <strong>Raihan Kabir</strong><br/>
+  Full-Stack Web Developer
+  <br/><br/>
+  <a href="https://github.com/raihankabir1952">
+    <img src="https://img.shields.io/badge/GitHub-raihankabir1952-181717?style=for-the-badge&logo=github" alt="GitHub Profile"/>
+  </a>
+  <a href="https://raihan-s-portfolio-seven.vercel.app/">
+    <img src="https://img.shields.io/badge/Portfolio-Visit_My_Portfolio-7F1D1D?style=for-the-badge&logo=vercel" alt="Portfolio"/>
+  </a>
+</p>
+
+<p align="center">
+  Made with ❤️ by Md Raihan Kabir
 </p>
