@@ -9,7 +9,8 @@ import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import DonationRequestForm from "@/components/dashboard/DonationRequestForm";
 import DonationRequestDetails from "@/components/dashboard/DonationRequestDetails";
 
-const API_URL = "http://localhost:5000/api/donations";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
+  }/donations`;
 
 const NotFoundCard = ({ backHref, backLabel }) => (
   <div className="rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
