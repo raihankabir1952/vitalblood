@@ -243,9 +243,9 @@ const DonorsPage = () => {
     !isLoading && !error && donors.length > 0 && !isDownloading;
 
   return (
-    <main className="min-h-screen bg-[#F5F0E8] pb-16">
+    <main className="min-h-screen bg-[#F5F0E8] pb-20">
       {/* Hero Section */}
-      <section className="relative flex min-h-[340px] items-center justify-center overflow-hidden px-5 pt-20 text-center">
+      <section className="relative flex min-h-[380px] items-center justify-center overflow-hidden px-5 pb-20 pt-32 text-center">
         <Image
           src="/images/donors.png"
           alt="Blood donors banner"
@@ -255,40 +255,60 @@ const DonorsPage = () => {
           className="object-cover"
         />
 
-        <div className="absolute inset-0 bg-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#2A0808]/85 via-[#7F1D1D]/75 to-[#1A0505]/85" />
+        <div className="pointer-events-none absolute -left-20 top-10 h-64 w-64 rounded-full bg-[#DC2626]/25 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 bottom-0 h-72 w-72 rounded-full bg-[#F5F0E8]/10 blur-3xl" />
 
-        <div className="relative z-10 mx-auto max-w-3xl py-12 text-white">
-          <div className="mb-4 flex justify-center">
-            <div className="rounded-full bg-white/15 p-4 backdrop-blur-sm">
-              <HeartHandshake className="h-10 w-10" />
-            </div>
-          </div>
+        <div className="relative z-10 mx-auto max-w-3xl">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 backdrop-blur-sm">
+            <Droplet className="h-3.5 w-3.5 fill-[#FCA5A5] text-[#FCA5A5]" />
+            VitalBlood Donor Network
+          </span>
 
-          <h1 className="text-3xl font-bold md:text-5xl">
+          <h1 className="mt-5 text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
             Find a Blood Donor
           </h1>
 
-          <p className="mt-4 text-sm leading-7 text-white/90 md:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white/85 md:text-base">
             Every drop counts. Find a donor and help save a life.
           </p>
+
+          <div className="mx-auto mt-7 flex max-w-md flex-wrap items-center justify-center gap-2.5 text-xs font-medium text-white/80 sm:text-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/10 px-3.5 py-1.5 backdrop-blur-sm">
+              <HeartHandshake className="h-3.5 w-3.5" />
+              Active donor network
+            </span>
+
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/10 px-3.5 py-1.5 backdrop-blur-sm">
+              <MapPin className="h-3.5 w-3.5" />
+              Location-based search
+            </span>
+          </div>
         </div>
       </section>
 
       {/* Donors Section */}
-      <section className="mx-auto -mt-8 max-w-7xl px-5 md:px-8">
-        <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm md:p-8">
-          <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-            <div>
-              <h2 className="text-xl font-bold text-[#252525]">
+      <section className="mx-auto -mt-12 max-w-7xl px-5 md:px-8">
+        <div className="rounded-3xl border border-[#7F1D1D]/10 bg-white p-5 shadow-xl shadow-[#7F1D1D]/5 sm:p-7 md:p-8">
+          <div className="mb-7 flex flex-col gap-5 border-b border-[#7F1D1D]/10 pb-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#DC2626]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
+                Donor Directory
+              </span>
+
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#252525] sm:text-3xl">
                 Available Donors
               </h2>
-              <p className="mt-1 text-sm text-gray-500">
+
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-gray-500">
                 Browse active donors and find the right match.
               </p>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <span className="w-fit rounded-full bg-[#7F1D1D]/10 px-4 py-2 text-sm font-semibold text-[#7F1D1D]">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#7F1D1D]/10 bg-[#F5F0E8] px-4 py-2.5 text-sm font-semibold text-[#7F1D1D]">
+                <Users className="h-4 w-4" />
                 {isLoading
                   ? "Loading donors..."
                   : `${pagination.total} Donor${
@@ -300,7 +320,7 @@ const DonorsPage = () => {
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={!canDownloadPdf}
-                className="h-10 w-full bg-[#7F1D1D] px-4 text-white hover:bg-[#DC2626] sm:w-auto"
+                className="h-11 w-full rounded-xl bg-[#7F1D1D] px-5 font-semibold text-white shadow-sm shadow-[#7F1D1D]/20 transition-all hover:-translate-y-0.5 hover:bg-[#DC2626] hover:shadow-md disabled:hover:translate-y-0 sm:w-auto"
               >
                 {isDownloading ? (
                   <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -313,206 +333,217 @@ const DonorsPage = () => {
           </div>
 
           {/* Search and Filters */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <label
-                htmlFor="donor-search"
-                className="text-xs font-semibold uppercase tracking-wide text-gray-500"
-              >
-                Search by Name
-              </label>
-
-              <div className="relative mt-1.5">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-
-                <Input
-                  id="donor-search"
-                  type="search"
-                  value={filters.name}
-                  onChange={(event) =>
-                    handleFilterChange("name", event.target.value)
-                  }
-                  placeholder="Search donor name..."
-                  className="h-11 bg-white pl-10"
-                />
-              </div>
+          <div className="rounded-2xl border border-[#7F1D1D]/10 bg-[#F5F0E8]/60 p-4 sm:p-5">
+            <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#7F1D1D]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#7F1D1D]/10">
+                <Search className="h-3.5 w-3.5" />
+              </span>
+              Search &amp; Filter Donors
             </div>
 
-            <div className="lg:col-span-2">
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Blood Group
-              </label>
-
-              <Select
-                items={[
-                  { label: "All Blood Groups", value: "ALL" },
-                  ...bloodGroups.map((group) => ({
-                    label: group,
-                    value: group,
-                  })),
-                ]}
-                value={filters.bloodGroup}
-                onValueChange={(value) =>
-                  handleFilterChange("bloodGroup", value)
-                }
-              >
-                <SelectTrigger className="mt-1.5 h-11 w-full bg-white">
-                  <SelectValue />
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="ALL">All Blood Groups</SelectItem>
-
-                  {bloodGroups.map((group) => (
-                    <SelectItem key={group} value={group}>
-                      {group}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="lg:col-span-2">
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                District
-              </label>
-
-              <Select
-                items={[
-                  { label: "All Districts", value: "ALL" },
-                  ...districts.map((district) => ({
-                    label: district.name,
-                    value: district.name,
-                  })),
-                ]}
-                value={filters.district}
-                onValueChange={(value) =>
-                  handleFilterChange("district", value)
-                }
-              >
-                <SelectTrigger className="mt-1.5 h-11 w-full bg-white">
-                  <SelectValue />
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="ALL">All Districts</SelectItem>
-
-                  {districts.map((district) => (
-                    <SelectItem key={district.id} value={district.name}>
-                      {district.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="lg:col-span-2">
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Upazila
-              </label>
-
-              <Select
-                items={[
-                  { label: "All Upazilas", value: "ALL" },
-                  ...upazilaOptions.map((upazila) => ({
-                    label: upazila.name,
-                    value: upazila.name,
-                  })),
-                ]}
-                value={filters.upazila}
-                onValueChange={(value) =>
-                  handleFilterChange("upazila", value)
-                }
-              >
-                <SelectTrigger
-                  disabled={!selectedDistrict}
-                  className="mt-1.5 h-11 w-full bg-white"
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <label
+                  htmlFor="donor-search"
+                  className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#7F1D1D]/70"
                 >
-                  <SelectValue placeholder="Select district first" />
-                </SelectTrigger>
+                  Search by Name
+                </label>
 
-                <SelectContent>
-                  <SelectItem value="ALL">All Upazilas</SelectItem>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7F1D1D]/45" />
 
-                  {upazilaOptions.map((upazila) => (
-                    <SelectItem key={upazila.id} value={upazila.name}>
-                      {upazila.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+                  <Input
+                    id="donor-search"
+                    type="search"
+                    value={filters.name}
+                    onChange={(event) =>
+                      handleFilterChange("name", event.target.value)
+                    }
+                    placeholder="Search donor name..."
+                    className="h-11 rounded-xl border-[#7F1D1D]/15 bg-white pl-10 shadow-sm transition-colors focus-visible:border-[#7F1D1D]/40 focus-visible:ring-[#7F1D1D]/15"
+                  />
+                </div>
+              </div>
 
-            <div className="flex items-end lg:col-span-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!hasFilters}
-                onClick={handleResetFilters}
-                className="h-11 w-full border-[#7F1D1D]/20 text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
-              >
-                <RotateCcw className="h-4 w-4" />
-                Reset Filters
-              </Button>
+              <div className="lg:col-span-2">
+                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#7F1D1D]/70">
+                  Blood Group
+                </label>
+
+                <Select
+                  items={[
+                    { label: "All Blood Groups", value: "ALL" },
+                    ...bloodGroups.map((group) => ({
+                      label: group,
+                      value: group,
+                    })),
+                  ]}
+                  value={filters.bloodGroup}
+                  onValueChange={(value) =>
+                    handleFilterChange("bloodGroup", value)
+                  }
+                >
+                  <SelectTrigger className="h-11 w-full rounded-xl border-[#7F1D1D]/15 bg-white shadow-sm hover:border-[#7F1D1D]/30">
+                    <SelectValue />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    <SelectItem value="ALL">All Blood Groups</SelectItem>
+
+                    {bloodGroups.map((group) => (
+                      <SelectItem key={group} value={group}>
+                        {group}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="lg:col-span-2">
+                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#7F1D1D]/70">
+                  District
+                </label>
+
+                <Select
+                  items={[
+                    { label: "All Districts", value: "ALL" },
+                    ...districts.map((district) => ({
+                      label: district.name,
+                      value: district.name,
+                    })),
+                  ]}
+                  value={filters.district}
+                  onValueChange={(value) =>
+                    handleFilterChange("district", value)
+                  }
+                >
+                  <SelectTrigger className="h-11 w-full rounded-xl border-[#7F1D1D]/15 bg-white shadow-sm hover:border-[#7F1D1D]/30">
+                    <SelectValue />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    <SelectItem value="ALL">All Districts</SelectItem>
+
+                    {districts.map((district) => (
+                      <SelectItem key={district.id} value={district.name}>
+                        {district.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="lg:col-span-2">
+                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#7F1D1D]/70">
+                  Upazila
+                </label>
+
+                <Select
+                  items={[
+                    { label: "All Upazilas", value: "ALL" },
+                    ...upazilaOptions.map((upazila) => ({
+                      label: upazila.name,
+                      value: upazila.name,
+                    })),
+                  ]}
+                  value={filters.upazila}
+                  onValueChange={(value) =>
+                    handleFilterChange("upazila", value)
+                  }
+                >
+                  <SelectTrigger
+                    disabled={!selectedDistrict}
+                    className="h-11 w-full rounded-xl border-[#7F1D1D]/15 bg-white shadow-sm hover:border-[#7F1D1D]/30"
+                  >
+                    <SelectValue placeholder="Select district first" />
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    <SelectItem value="ALL">All Upazilas</SelectItem>
+
+                    {upazilaOptions.map((upazila) => (
+                      <SelectItem key={upazila.id} value={upazila.name}>
+                        {upazila.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex items-end lg:col-span-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!hasFilters}
+                  onClick={handleResetFilters}
+                  className="h-11 w-full rounded-xl border-[#7F1D1D]/15 bg-white text-[#7F1D1D] shadow-sm hover:bg-[#7F1D1D] hover:text-white"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Reset Filters
+                </Button>
+              </div>
             </div>
           </div>
 
-          <div className="my-6 border-t border-gray-100" />
+          <div className="my-7 h-px bg-gradient-to-r from-transparent via-[#7F1D1D]/10 to-transparent" />
 
           {/* Loading */}
           {isLoading ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, index) => (
                 <div
                   key={index}
-                  className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-6"
+                  className="relative overflow-hidden rounded-2xl border border-[#7F1D1D]/10 bg-white p-6 shadow-sm"
                 >
-                  <div className="flex items-start justify-between">
-                    <Skeleton className="h-20 w-20 rounded-full" />
-                    <Skeleton className="h-7 w-16 rounded-full" />
+                  <div className="absolute inset-x-0 top-0 h-1.5 bg-[#7F1D1D]/10" />
+
+                  <div className="flex items-start justify-between gap-4">
+                    <Skeleton className="h-20 w-20 rounded-full bg-[#7F1D1D]/10" />
+                    <Skeleton className="h-8 w-16 rounded-full bg-[#7F1D1D]/10" />
                   </div>
 
-                  <Skeleton className="mt-5 h-5 w-2/3" />
-                  <Skeleton className="mt-3 h-4 w-1/2" />
-                  <Skeleton className="mt-5 h-9 w-full" />
+                  <Skeleton className="mt-5 h-5 w-2/3 bg-[#7F1D1D]/10" />
+                  <Skeleton className="mt-3 h-10 w-full rounded-xl bg-[#F5F0E8]" />
+                  <Skeleton className="mt-5 h-10 w-full rounded-xl bg-[#F5F0E8]" />
                 </div>
               ))}
             </div>
           ) : error ? (
             /* Error */
-            <div className="py-14 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
-                <Droplet className="h-8 w-8 text-[#DC2626]" />
+            <div className="rounded-2xl border border-dashed border-[#DC2626]/25 bg-[#DC2626]/[0.03] px-6 py-14 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#DC2626]/10 text-[#DC2626] ring-1 ring-[#DC2626]/15">
+                <Droplet className="h-8 w-8" />
               </div>
 
-              <h3 className="mt-5 text-lg font-bold text-[#252525]">
+              <h3 className="mt-5 text-xl font-bold text-[#252525]">
                 Unable to load donors
               </h3>
 
-              <p className="mx-auto mt-2 max-w-md text-sm text-red-600">
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-red-600">
                 {error}
               </p>
 
               <Button
                 type="button"
                 onClick={handleRetry}
-                className="mt-4 bg-[#7F1D1D] text-white hover:bg-[#DC2626]"
+                className="mt-5 h-10 rounded-xl bg-[#7F1D1D] px-5 font-semibold text-white shadow-sm transition hover:bg-[#DC2626]"
               >
                 Try Again
               </Button>
             </div>
           ) : donors.length === 0 ? (
             /* Empty */
-            <div className="py-16 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#7F1D1D]/10">
-                <Users className="h-8 w-8 text-[#7F1D1D]" />
+            <div className="rounded-2xl border border-dashed border-[#7F1D1D]/15 bg-[#F5F0E8]/50 px-6 py-16 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-[#7F1D1D] shadow-sm ring-1 ring-[#7F1D1D]/10">
+                <Users className="h-8 w-8" />
               </div>
 
-              <h3 className="mt-5 text-lg font-bold text-[#252525]">
+              <h3 className="mt-5 text-xl font-bold text-[#252525]">
                 No donors found
               </h3>
 
-              <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-gray-500">
                 Try changing your search or filters to find more donors.
               </p>
 
@@ -521,7 +552,7 @@ const DonorsPage = () => {
                   type="button"
                   variant="outline"
                   onClick={handleResetFilters}
-                  className="mt-4 border-[#7F1D1D]/20 text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
+                  className="mt-5 h-10 rounded-xl border-[#7F1D1D]/20 bg-white px-5 text-[#7F1D1D] hover:bg-[#7F1D1D] hover:text-white"
                 >
                   Clear Filters
                 </Button>
@@ -529,16 +560,16 @@ const DonorsPage = () => {
             </div>
           ) : (
             /* Donor Cards */
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {donors.map((donor, index) => (
                 <article
                   key={`${donor.name}-${index}`}
-                  className="group relative overflow-hidden rounded-2xl border border-[#7F1D1D]/10 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7F1D1D]/30 hover:shadow-xl"
+                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#7F1D1D]/10 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7F1D1D]/20 hover:shadow-xl hover:shadow-[#7F1D1D]/10"
                 >
-                  <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-[#7F1D1D] via-[#DC2626] to-[#FCA5A5] opacity-70" />
+                  <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#7F1D1D] via-[#DC2626] to-[#FCA5A5]" />
 
                   <div className="flex items-start justify-between gap-4">
-                    <Avatar className="size-20 border-4 border-[#F5F0E8] shadow-sm">
+                    <Avatar className="size-20 border-4 border-[#F5F0E8] shadow-sm transition-transform duration-300 group-hover:scale-[1.03]">
                       {donor.image && (
                         <AvatarImage
                           src={donor.image}
@@ -546,21 +577,22 @@ const DonorsPage = () => {
                         />
                       )}
 
-                      <AvatarFallback className="bg-[#7F1D1D]/10 text-2xl font-bold text-[#7F1D1D]">
+                      <AvatarFallback className="bg-gradient-to-br from-[#7F1D1D]/10 to-[#DC2626]/10 text-2xl font-bold text-[#7F1D1D]">
                         {donor.name?.charAt(0)?.toUpperCase() || "D"}
                       </AvatarFallback>
                     </Avatar>
 
-                    <span className="rounded-full bg-[#DC2626] px-3 py-1 text-sm font-bold text-white shadow-sm">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#DC2626] to-[#B91C1C] px-3 py-1.5 text-sm font-bold text-white shadow-sm">
+                      <Droplet className="h-3.5 w-3.5 fill-white/80" />
                       {donor.bloodGroup || "N/A"}
                     </span>
                   </div>
 
-                  <h3 className="mt-5 text-lg font-bold text-[#252525]">
+                  <h3 className="mt-5 break-words text-lg font-bold text-[#252525]">
                     {donor.name || "Unnamed Donor"}
                   </h3>
 
-                  <div className="mt-3 flex items-start gap-2 text-sm text-gray-600">
+                  <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-[#F5F0E8]/70 px-3 py-2.5 text-sm leading-relaxed text-gray-600">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#7F1D1D]" />
 
                     <span>
@@ -570,9 +602,13 @@ const DonorsPage = () => {
                     </span>
                   </div>
 
-                  <div className="mt-5 flex items-center gap-2 rounded-lg bg-[#F5F0E8] px-3 py-2 text-xs font-semibold text-[#7F1D1D]">
-                    <Droplet className="h-4 w-4 fill-[#DC2626] text-[#DC2626]" />
-                    Active donor
+                  <div className="mt-auto pt-5">
+                    <div className="flex items-center gap-2 rounded-xl border border-[#7F1D1D]/10 bg-[#F5F0E8] px-3.5 py-2.5 text-xs font-semibold text-[#7F1D1D]">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-[#7F1D1D]/10">
+                        <Droplet className="h-3.5 w-3.5 fill-[#DC2626] text-[#DC2626]" />
+                      </span>
+                      Active donor
+                    </div>
                   </div>
                 </article>
               ))}
@@ -581,33 +617,33 @@ const DonorsPage = () => {
 
           {/* Pagination */}
           {!isLoading && !error && pagination.total > 0 && (
-            <div className="mt-8 flex flex-col gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-500">
+            <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-[#7F1D1D]/10 bg-[#F5F0E8]/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              <p className="text-sm text-gray-600">
                 Showing{" "}
-                <span className="font-semibold text-[#252525]">
+                <span className="font-semibold text-[#7F1D1D]">
                   {firstDonor}–{lastDonor}
                 </span>{" "}
                 of{" "}
-                <span className="font-semibold text-[#252525]">
+                <span className="font-semibold text-[#7F1D1D]">
                   {pagination.total}
                 </span>{" "}
                 donors
               </p>
 
-              <div className="flex items-center gap-2">
+              <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto sm:justify-end">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   disabled={page <= 1}
                   onClick={() => handlePageChange(page - 1)}
-                  className="border-[#7F1D1D]/20 text-[#7F1D1D]"
+                  className="h-9 rounded-xl border-[#7F1D1D]/15 bg-white px-3 text-[#7F1D1D] shadow-sm hover:bg-[#7F1D1D] hover:text-white"
                 >
                   <ChevronLeft className="h-4 w-4" />
                   Previous
                 </Button>
 
-                <span className="px-2 text-sm font-medium text-gray-600">
+                <span className="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-[#7F1D1D] shadow-sm ring-1 ring-[#7F1D1D]/10">
                   Page {page} of {totalPages}
                 </span>
 
@@ -617,7 +653,7 @@ const DonorsPage = () => {
                   size="sm"
                   disabled={page >= totalPages}
                   onClick={() => handlePageChange(page + 1)}
-                  className="border-[#7F1D1D]/20 text-[#7F1D1D]"
+                  className="h-9 rounded-xl border-[#7F1D1D]/15 bg-white px-3 text-[#7F1D1D] shadow-sm hover:bg-[#7F1D1D] hover:text-white"
                 >
                   Next
                   <ChevronRight className="h-4 w-4" />

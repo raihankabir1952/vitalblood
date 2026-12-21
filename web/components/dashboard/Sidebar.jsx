@@ -206,9 +206,11 @@ const SidebarContent = ({
                 onLogout();
             }}
             variant="ghost"
-            className="w-full text-1xl font-bold shrink-0 justify-start gap-3 text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
+            className="group h-11 w-full shrink-0 justify-start gap-3 rounded-xl border border-[#7F1D1D]/10 bg-white px-3 text-sm font-semibold text-[#7F1D1D] shadow-sm transition-all hover:border-[#DC2626]/20 hover:bg-[#DC2626]/5 hover:text-[#DC2626]"
         >
-            <LogOut className="h-8 w-8" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#7F1D1D]/10 text-[#7F1D1D] transition-colors group-hover:bg-[#DC2626]/10 group-hover:text-[#DC2626]">
+                <LogOut className="h-4 w-4" />
+            </span>
             Logout
         </Button>
     </div>

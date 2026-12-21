@@ -84,48 +84,66 @@ const NavbarContent = () => {
   };
 
   // User Profile
-  const UserProfile = ({ mobile = false }) => (
-    <div
-      className={`flex items-center ${
-        mobile ? "flex-col items-start gap-4" : "gap-3"
-      }`}
-    >
-      <div className="flex items-center gap-2">
-        {user?.image ? (
-          <img
-            src={user.image}
-            alt={user.name || "User"}
-            className="h-10 w-10 rounded-full border-2 border-[#7F1D1D]/20 object-cover"
-          />
-        ) : (
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#7F1D1D] font-bold text-white">
-            {user?.name?.charAt(0)?.toUpperCase() || "U"}
-          </div>
-        )}
+  const UserProfile = ({ mobile = false }) => {
+    const onDarkBackdrop = !mobile && !showBackground;
 
-        <span className="max-w-32 truncate text-sm font-semibold text-[#7F1D1D]">
-          Hello, {user?.name}
-        </span>
-      </div>
+    return (
+      <div
+        className={`flex items-center ${
+          mobile ? "flex-col items-start gap-4" : "gap-3"
+        }`}
+      >
+        <div className="flex items-center gap-2">
+          {user?.image ? (
+            <img
+              src={user.image}
+              alt={user.name || "User"}
+              className="h-10 w-10 rounded-full border-2 border-[#7F1D1D]/20 object-cover"
+            />
+          ) : (
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#7F1D1D] font-bold text-white">
+              {user?.name?.charAt(0)?.toUpperCase() || "U"}
+            </div>
+          )}
 
-      <div className={`flex items-center gap-2 ${mobile ? "w-full" : ""}`}>
-        <Link
-          href="/dashboard"
-          onClick={() => setIsOpen(false)}
-          className="rounded-lg border border-[#7F1D1D] px-4 py-2 text-sm font-semibold text-[#7F1D1D] transition hover:bg-[#7F1D1D] hover:text-white"
+          <span
+            className={`max-w-32 truncate text-sm font-semibold ${
+              onDarkBackdrop ? "text-white" : "text-[#7F1D1D]"
+            }`}
+          >
+            Hello, {user?.name}
+          </span>
+        </div>
+
+        <div
+          className={`flex items-center gap-2 ${mobile ? "w-full" : ""}`}
         >
-          Dashboard
-        </Link>
+          <Link
+            href="/dashboard"
+            onClick={() => setIsOpen(false)}
+            className={`rounded-lg border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+              onDarkBackdrop
+                ? "border-white/70 text-white hover:border-white hover:bg-white hover:text-[#7F1D1D] focus-visible:ring-white focus-visible:ring-offset-0"
+                : "border-[#7F1D1D] text-[#7F1D1D] hover:bg-[#7F1D1D] hover:text-white focus-visible:ring-[#7F1D1D] focus-visible:ring-offset-[#F5F0E8]"
+            }`}
+          >
+            Dashboard
+          </Link>
 
-        <button
-          onClick={handleLogout}
-          className="rounded-lg bg-[#7F1D1D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
-        >
-          Logout
-        </button>
+          <button
+            onClick={handleLogout}
+            className={`rounded-lg border px-4 py-2 text-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+              onDarkBackdrop
+                ? "border-white/50 bg-white/15 hover:border-white hover:bg-white hover:text-[#7F1D1D] focus-visible:ring-white focus-visible:ring-offset-0"
+                : "border-[#7F1D1D] bg-[#7F1D1D] hover:border-[#DC2626] hover:bg-[#DC2626] focus-visible:ring-[#7F1D1D] focus-visible:ring-offset-[#F5F0E8]"
+            }`}
+          >
+            Logout
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <header

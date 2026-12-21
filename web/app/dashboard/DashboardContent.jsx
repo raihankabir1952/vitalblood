@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Droplet } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { toast } from "sonner";
 import StatCards from "@/components/dashboard/StatCards";
@@ -171,29 +172,54 @@ const DashboardContent = () => {
   return (
     <div className="min-h-screen bg-[#F5F0E8] p-6 md:p-10">
       {/* Welcome Section */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[#7F1D1D]">
-          {greeting}
-        </h1>
+      <section className="relative mb-8 overflow-hidden rounded-2xl border border-[#7F1D1D]/10 bg-white shadow-sm">
+        {/* Decorative brand accents */}
+        <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-[#7F1D1D] via-[#DC2626] to-[#7F1D1D]/30" />
+        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#F5F0E8]" />
+        <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full border border-[#7F1D1D]/10" />
 
-        <p className="mt-1 ml-13 text-lg font-semibold text-[#12a358]">
-          {user?.name || "Donor"}
-        </p>
+        <div className="relative flex flex-col gap-6 p-6 pl-7 sm:p-8 sm:pl-9 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#DC2626]">
+              VitalBlood Dashboard
+            </p>
 
-        <div className="mt-3 flex items-center gap-2">
-          <span className="text-sm font-medium text-gray-600">
-            Blood Group:
-          </span>
+            <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-[#7F1D1D] sm:text-3xl">
+              {greeting}
+            </h1>
 
-          <span className="rounded-full bg-[#7F1D1D] px-3 py-1 text-sm font-semibold text-white">
-            {user?.bloodGroup || "Not Available"}
-          </span>
+            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-2">
+              <p className="text-lg font-semibold text-[#252525] sm:text-xl">
+                {user?.name || "Donor"}
+              </p>
+
+              <span className="rounded-full border border-[#7F1D1D]/15 bg-[#7F1D1D]/5 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#7F1D1D]">
+                {role}
+              </span>
+            </div>
+
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-600">
+              Welcome back to VitalBlood. Every drop counts. ❤️
+            </p>
+          </div>
+
+          <div className="flex w-full shrink-0 items-center gap-3 rounded-xl border border-[#7F1D1D]/10 bg-[#F5F0E8]/80 px-4 py-3 sm:w-fit sm:min-w-48">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#DC2626] shadow-sm ring-1 ring-[#7F1D1D]/10">
+              <Droplet className="h-5 w-5 fill-[#DC2626]" />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                Blood Group
+              </p>
+
+              <p className="mt-0.5 text-base font-bold text-[#7F1D1D]">
+                {user?.bloodGroup || "Not Available"}
+              </p>
+            </div>
+          </div>
         </div>
-
-        <p className="mt-2 text-gray-600">
-          Welcome back to VitalBlood. Every drop counts. ❤️
-        </p>
-      </div>
+      </section>
 
       {/* Donor's Recent Donation Requests */}
       {role === "DONOR" &&
