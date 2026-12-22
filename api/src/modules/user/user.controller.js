@@ -188,12 +188,64 @@ export const getDonorsData = async (req, res) => {
 // Get all users for admin
 export const getAllUsersData = async (req, res) => {
   try {
-    const users = await getAllUsers();
+    const page =
+      req.query.page === undefined ? 1 : Number(req.query.page);
+    const limit =
+      req.query.limit === undefined ? 10 : Number(req.query.limit);
+    const status =
+      typeof req.query.status === "string"
+        ? req.query.status.trim().toUpperCase()
+        : "";
+    const search =
+      typeof req.query.search === "string"
+        ? req.query.search.trim()
+        : "";
+
+    if (!Number.isInteger(page) || page < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Page must be a positive integer.",
+      });
+    }
+
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+      return res.status(400).json({
+        success: false,
+        message: "Limit must be an integer between 1 and 50.",
+      });
+    }
+
+    if (status && !["ACTIVE", "BLOCKED"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Status must be ACTIVE or BLOCKED.",
+      });
+    }
+
+    if (search.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Search query must be 100 characters or fewer.",
+      });
+    }
+
+    const { users, total } = await getAllUsers({
+      page,
+      limit,
+      status,
+      search,
+    });
 
     return res.status(200).json({
       success: true,
       message: "Users fetched successfully.",
       users,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
     });
   } catch (error) {
     console.error("Get all users error:", error);

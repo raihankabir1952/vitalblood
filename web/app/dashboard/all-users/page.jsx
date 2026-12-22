@@ -10,6 +10,10 @@ import {
   HeartHandshake,
   ShieldCheck,
   Users,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  LoaderCircle,
 } from "lucide-react";
 
 import { useSession } from "@/lib/auth-client";
@@ -17,6 +21,8 @@ import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import RoleGuardMessage from "@/components/dashboard/RoleGuardMessage";
 import { RoleBadge, UserStatusBadge } from "@/components/dashboard/StatusBadge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -48,11 +54,41 @@ import {
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
+const PAGE_SIZE = 10;
+
 const FILTERS = [
   { label: "All", value: "ALL" },
   { label: "Active", value: "ACTIVE" },
   { label: "Blocked", value: "BLOCKED" },
 ];
+
+// Build a compact list of page numbers with ellipses for large page counts
+const getPageNumbers = (currentPage, totalPages) => {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  const pages = [1];
+
+  if (currentPage > 3) {
+    pages.push("left-ellipsis");
+  }
+
+  const startPage = Math.max(2, currentPage - 1);
+  const endPage = Math.min(totalPages - 1, currentPage + 1);
+
+  for (let pageNumber = startPage; pageNumber <= endPage; pageNumber += 1) {
+    pages.push(pageNumber);
+  }
+
+  if (currentPage < totalPages - 2) {
+    pages.push("right-ellipsis");
+  }
+
+  pages.push(totalPages);
+
+  return pages;
+};
 
 const ACTION_CONFIG = {
   BLOCK: {
@@ -127,11 +163,21 @@ const AllUsersPage = () => {
 
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+    totalPages: 0,
+  });
+  const [refreshKey, setRefreshKey] = useState(0);
   const [pendingAction, setPendingAction] = useState(null);
   const [isUpdating, setIsUpdating] = useState(false);
 
-  // Fetch real users from backend
+  // Fetch paginated users from backend whenever filters, search, or page change
   useEffect(() => {
     if (isPending) return;
 
@@ -139,7 +185,11 @@ const AllUsersPage = () => {
       return;
     }
 
-    const fetchUsers = async () => {
+    const controller = new AbortController();
+    let isMounted = true;
+    let isAdjustingPage = false;
+
+    const timer = setTimeout(async () => {
       try {
         const token = sessionStorage.getItem("accessToken");
 
@@ -147,11 +197,28 @@ const AllUsersPage = () => {
           throw new Error("Please login again.");
         }
 
-        const response = await fetch(`${API_URL}/users/all-users`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: String(PAGE_SIZE),
         });
+
+        if (statusFilter !== "ALL") {
+          params.set("status", statusFilter);
+        }
+
+        if (search.trim()) {
+          params.set("search", search.trim());
+        }
+
+        const response = await fetch(
+          `${API_URL}/users/all-users?${params.toString()}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            signal: controller.signal,
+          }
+        );
 
         const data = await response.json();
 
@@ -159,22 +226,60 @@ const AllUsersPage = () => {
           throw new Error(data.message || "Failed to fetch users.");
         }
 
-        const formattedUsers = data.users.map((user) => ({
-          ...user,
-          id: user._id?.toString(),
-        }));
+        const nextPagination = data.pagination || {
+          page,
+          limit: PAGE_SIZE,
+          total: 0,
+          totalPages: 0,
+        };
 
-        setUsers(formattedUsers);
-      } catch (error) {
-        console.error("Fetch users error:", error);
-        toast.error(error.message || "Failed to fetch users.");
+        // Move back to the last valid page if the current page no longer exists
+        if (nextPagination.totalPages > 0 && page > nextPagination.totalPages) {
+          isAdjustingPage = true;
+          setLoading(true);
+          setPage(nextPagination.totalPages);
+          return;
+        }
+
+        if (isMounted) {
+          const formattedUsers = (data.users || []).map((user) => ({
+            ...user,
+            id: user._id?.toString(),
+          }));
+
+          setUsers(formattedUsers);
+          setPagination(nextPagination);
+          setError("");
+        }
+      } catch (err) {
+        if (err.name === "AbortError") return;
+
+        console.error("Fetch users error:", err);
+
+        if (isMounted) {
+          setUsers([]);
+          setPagination({
+            page: 1,
+            limit: PAGE_SIZE,
+            total: 0,
+            totalPages: 0,
+          });
+          setError(err.message || "Failed to fetch users.");
+          toast.error(err.message || "Failed to fetch users.");
+        }
       } finally {
-        setLoading(false);
+        if (isMounted && !isAdjustingPage) {
+          setLoading(false);
+        }
       }
-    };
+    }, 300);
 
-    fetchUsers();
-  }, [isPending, role]);
+    return () => {
+      isMounted = false;
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [isPending, role, page, statusFilter, search, refreshKey]);
 
   if (isPending) {
     return <p className="p-6 text-ink-muted">Loading...</p>;
@@ -189,10 +294,52 @@ const AllUsersPage = () => {
     );
   }
 
-  const filteredUsers =
-    statusFilter === "ALL"
-      ? users
-      : users.filter((user) => user.status === statusFilter);
+  const totalPages = Math.max(1, pagination.totalPages);
+  const currentPage = Math.min(page, totalPages);
+  const totalUsers = pagination.total || 0;
+  const firstUser =
+    totalUsers === 0
+      ? 0
+      : Math.min((currentPage - 1) * PAGE_SIZE + 1, totalUsers);
+  const lastUser = Math.min(currentPage * PAGE_SIZE, totalUsers);
+  const pageNumbers = getPageNumbers(currentPage, totalPages);
+  const hasActiveFilters =
+    search.trim() !== "" || statusFilter !== "ALL";
+
+  const handleSearchChange = (value) => {
+    setSearch(value);
+    setPage(1);
+    setError("");
+    setLoading(true);
+  };
+
+  const handleStatusFilterChange = (value) => {
+    setStatusFilter(value);
+    setPage(1);
+    setError("");
+    setLoading(true);
+  };
+
+  const handlePageChange = (nextPage) => {
+    if (
+      loading ||
+      nextPage < 1 ||
+      nextPage > totalPages ||
+      nextPage === currentPage
+    ) {
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+    setPage(nextPage);
+  };
+
+  const handleRetry = () => {
+    setError("");
+    setLoading(true);
+    setRefreshKey((prev) => prev + 1);
+  };
 
   // Confirm block/unblock or role change action
   const confirmAction = async () => {
@@ -263,6 +410,10 @@ const AllUsersPage = () => {
         data.message || ACTION_CONFIG[type]?.success || "User status updated."
       );
       setPendingAction(null);
+
+      // Refetch so pagination and status filters stay accurate
+      setLoading(true);
+      setRefreshKey((prev) => prev + 1);
     } catch (error) {
       console.error("Update user status error:", error);
       toast.error(error.message || "Failed to update user status.");
@@ -276,46 +427,87 @@ const AllUsersPage = () => {
     : null;
 
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="mx-auto max-w-7xl pb-24">
       <DashboardPageHeader
         title="All Users"
         description="View and manage all registered users on VitalBlood."
       />
 
       <div className="rounded-2xl border border-brand/10 bg-surface shadow-sm">
-        {/* Status filter */}
-        <div className="flex flex-col gap-3 border-b border-brand/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-sm font-medium text-ink-muted-strong">
-              Filter by status:
-            </span>
+        {/* Search and status filters */}
+        <div className="flex flex-col gap-4 border-b border-brand/10 p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand/50" />
 
-            {FILTERS.map((filter) => (
-              <button
-                key={filter.value}
-                type="button"
-                onClick={() => setStatusFilter(filter.value)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${statusFilter === filter.value
-                    ? "border-brand bg-brand-fill text-white"
-                    : "border-brand/20 bg-surface text-brand hover:bg-brand/10"
+              <Input
+                type="search"
+                value={search}
+                onChange={(event) => handleSearchChange(event.target.value)}
+                placeholder="Search name or email..."
+                aria-label="Search users by name or email"
+                className="h-9 rounded-lg border-brand/20 bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-subtle focus-visible:border-brand focus-visible:ring-brand/20"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-sm font-medium text-ink-muted-strong">
+                Filter by status:
+              </span>
+
+              {FILTERS.map((filter) => (
+                <button
+                  key={filter.value}
+                  type="button"
+                  onClick={() => handleStatusFilterChange(filter.value)}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                    statusFilter === filter.value
+                      ? "border-brand bg-brand-fill text-white"
+                      : "border-brand/20 bg-surface text-brand hover:bg-brand/10"
                   }`}
-              >
-                {filter.label}
-              </button>
-            ))}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <p className="text-sm text-ink-muted">
-            {filteredUsers.length} user
-            {filteredUsers.length === 1 ? "" : "s"} found
+          <p className="shrink-0 text-sm text-ink-muted">
+            {loading
+              ? "Loading users..."
+              : `${totalUsers} user${totalUsers === 1 ? "" : "s"} found`}
           </p>
         </div>
 
         {loading ? (
-          <div className="p-10 text-center text-sm text-ink-muted">
-            Loading users...
+          <div
+            role="status"
+            className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center"
+          >
+            <LoaderCircle className="h-6 w-6 animate-spin text-brand" />
+            <p className="text-sm text-ink-muted">Loading users...</p>
           </div>
-        ) : filteredUsers.length === 0 ? (
+        ) : error ? (
+          <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-danger-soft text-danger">
+              <Users className="h-8 w-8" />
+            </div>
+
+            <h3 className="mt-4 text-lg font-semibold text-ink">
+              Unable to load users
+            </h3>
+
+            <p className="mt-1 text-sm text-ink-muted">{error}</p>
+
+            <Button
+              type="button"
+              onClick={handleRetry}
+              className="mt-5 rounded-lg bg-brand-fill px-5 text-white hover:bg-brand-accent-fill"
+            >
+              Try Again
+            </Button>
+          </div>
+        ) : users.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand/10 text-brand">
               <Users className="h-8 w-8" />
@@ -326,7 +518,9 @@ const AllUsersPage = () => {
             </h3>
 
             <p className="mt-1 text-sm text-ink-muted">
-              There are no users matching this status filter.
+              {hasActiveFilters
+                ? "Try adjusting your search or status filter."
+                : "There are no registered users yet."}
             </p>
           </div>
         ) : (
@@ -343,7 +537,7 @@ const AllUsersPage = () => {
               </TableHeader>
 
               <TableBody>
-                {filteredUsers.map((user) => {
+                {users.map((user) => {
                   const isActive = user.status === "ACTIVE";
                   const isAdmin = user.role === "ADMIN";
                   const imageUrl = getValidImageUrl(user.image);
@@ -469,19 +663,82 @@ const AllUsersPage = () => {
           </div>
         )}
 
-        <div className="border-t border-brand/10 px-4 py-3">
-          <p className="text-sm text-ink-muted">
-            Showing{" "}
-            <span className="font-semibold text-ink">
-              {filteredUsers.length}
-            </span>{" "}
-            of{" "}
-            <span className="font-semibold text-ink">
-              {users.length}
-            </span>{" "}
-            users
-          </p>
-        </div>
+        {!loading && !error && totalUsers > 0 && (
+          <div className="flex flex-col gap-4 border-t border-brand/10 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink-muted">
+              Showing{" "}
+              <span className="font-semibold text-ink">
+                {firstUser}–{lastUser}
+              </span>{" "}
+              of{" "}
+              <span className="font-semibold text-ink">{totalUsers}</span>{" "}
+              user{totalUsers === 1 ? "" : "s"}
+            </p>
+
+            <nav
+              aria-label="Users pagination"
+              className="flex flex-wrap items-center justify-center gap-2 sm:justify-end"
+            >
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={loading || currentPage <= 1}
+                onClick={() => handlePageChange(currentPage - 1)}
+                className="h-9 rounded-xl border-brand/15 bg-surface px-3 text-brand shadow-sm hover:bg-brand-fill hover:text-white dark:border-brand/15 dark:bg-surface dark:hover:bg-brand-fill dark:hover:text-white"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Previous
+              </Button>
+
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {pageNumbers.map((pageNumber) =>
+                  typeof pageNumber === "string" ? (
+                    <span
+                      key={pageNumber}
+                      aria-hidden="true"
+                      className="px-1 text-sm font-semibold text-ink-subtle"
+                    >
+                      …
+                    </span>
+                  ) : (
+                    <Button
+                      key={pageNumber}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={loading}
+                      aria-current={
+                        currentPage === pageNumber ? "page" : undefined
+                      }
+                      aria-label={`Go to page ${pageNumber}`}
+                      onClick={() => handlePageChange(pageNumber)}
+                      className={`h-9 min-w-9 rounded-xl px-2.5 shadow-sm ${
+                        currentPage === pageNumber
+                          ? "border-transparent bg-brand-fill text-white hover:bg-brand-fill hover:text-white dark:border-transparent dark:bg-brand-fill dark:text-white dark:hover:bg-brand-fill dark:hover:text-white"
+                          : "border-brand/15 bg-surface text-brand hover:bg-brand-fill hover:text-white dark:border-brand/15 dark:bg-surface dark:hover:bg-brand-fill dark:hover:text-white"
+                      }`}
+                    >
+                      {pageNumber}
+                    </Button>
+                  )
+                )}
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={loading || currentPage >= totalPages}
+                onClick={() => handlePageChange(currentPage + 1)}
+                className="h-9 rounded-xl border-brand/15 bg-surface px-3 text-brand shadow-sm hover:bg-brand-fill hover:text-white dark:border-brand/15 dark:bg-surface dark:hover:bg-brand-fill dark:hover:text-white"
+              >
+                Next
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </nav>
+          </div>
+        )}
       </div>
 
       {/* Confirmation dialog */}

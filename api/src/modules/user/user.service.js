@@ -45,13 +45,39 @@ export const updateUserProfile = async (userId, updateData) => {
 
   return result;
 };
-// Get all users for admin
-export const getAllUsers = async () => {
-  const users = await db
-    .collection("user")
-    .find(
-      {},
-      {
+// Escape user input before using it inside a MongoDB regex
+const escapeRegex = (value) => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
+// Get paginated users for admin with optional status and search filters
+export const getAllUsers = async ({
+  page = 1,
+  limit = 10,
+  status = "",
+  search = "",
+} = {}) => {
+  const filter = {};
+
+  if (status) {
+    filter.status = status;
+  }
+
+  if (search) {
+    const searchRegex = {
+      $regex: escapeRegex(search),
+      $options: "i",
+    };
+
+    filter.$or = [{ name: searchRegex }, { email: searchRegex }];
+  }
+
+  const usersCollection = db.collection("user");
+
+  const [total, users] = await Promise.all([
+    usersCollection.countDocuments(filter),
+    usersCollection
+      .find(filter, {
         projection: {
           name: 1,
           email: 1,
@@ -59,11 +85,14 @@ export const getAllUsers = async () => {
           role: 1,
           status: 1,
         },
-      }
-    )
-    .toArray();
+      })
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .toArray(),
+  ]);
 
-  return users;
+  return { users, total };
 };
 
 // Update user status (Admin only)
@@ -79,11 +108,6 @@ export const updateUserStatus = async (userId, status) => {
   );
 
   return result;
-};
-
-// Escape user input before using it inside a MongoDB regex
-const escapeRegex = (value) => {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
 
 // Get public active donors with optional filters and pagination
