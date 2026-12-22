@@ -20,7 +20,7 @@ const Footer = () => {
   }, []);
 
   return (
-    <footer className="bg-[#252525] text-white">
+    <footer className="bg-footer text-white">
       <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 md:px-8">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
 
@@ -38,11 +38,11 @@ const Footer = () => {
               </div>
 
               <span className="text-2xl font-bold">
-                Vital<span className="text-[#DC2626]">Blood</span>
+                Vital<span className="text-brand-accent">Blood</span>
               </span>
             </Link>
 
-            <p className="mt-5 max-w-xs text-sm leading-7 text-gray-400">
+            <p className="mt-5 max-w-xs text-sm leading-7 text-ink-subtle">
               Connecting blood donors with people in need.
               Together, we can make every donation count and
               save more lives.
@@ -53,7 +53,7 @@ const Footer = () => {
               <a
                 href="#"
                 aria-label="Facebook"
-                className="rounded-lg bg-white/10 p-2.5 transition hover:bg-[#7F1D1D]"
+                className="rounded-lg bg-white/10 p-2.5 transition hover:bg-brand-fill"
               >
                 <Globe size={18} />
               </a>
@@ -61,7 +61,7 @@ const Footer = () => {
               <a
                 href="#"
                 aria-label="Instagram"
-                className="rounded-lg bg-white/10 p-2.5 transition hover:bg-[#7F1D1D]"
+                className="rounded-lg bg-white/10 p-2.5 transition hover:bg-brand-fill"
               >
                 <Globe size={18} />
               </a>
@@ -69,7 +69,7 @@ const Footer = () => {
               <a
                 href="#"
                 aria-label="LinkedIn"
-                className="rounded-lg bg-white/10 p-2.5 transition hover:bg-[#7F1D1D]"
+                className="rounded-lg bg-white/10 p-2.5 transition hover:bg-brand-fill"
               >
                 <Globe size={18} />
               </a>
@@ -82,7 +82,7 @@ const Footer = () => {
               Quick Links
             </h3>
 
-            <ul className="space-y-4 text-sm text-gray-400">
+            <ul className="space-y-4 text-sm text-ink-subtle">
               <li>
                 <Link href="/" className="transition hover:text-white">
                   Home
@@ -118,7 +118,7 @@ const Footer = () => {
               Useful Links
             </h3>
 
-            <ul className="space-y-4 text-sm text-gray-400">
+            <ul className="space-y-4 text-sm text-ink-subtle">
               <li>
                 <Link
                   href="/#contact-us"
@@ -160,11 +160,11 @@ const Footer = () => {
               Contact Information
             </h3>
 
-            <ul className="space-y-5 text-sm text-gray-400">
+            <ul className="space-y-5 text-sm text-ink-subtle">
               <li className="flex items-start gap-3">
                 <MapPin
                   size={18}
-                  className="mt-0.5 shrink-0 text-[#DC2626]"
+                  className="mt-0.5 shrink-0 text-brand-accent"
                 />
                 <span>Bangladesh</span>
               </li>
@@ -172,7 +172,7 @@ const Footer = () => {
               <li className="flex items-start gap-3">
                 <Phone
                   size={18}
-                  className="mt-0.5 shrink-0 text-[#DC2626]"
+                  className="mt-0.5 shrink-0 text-brand-accent"
                 />
                 <span>+880 1798-546751</span>
               </li>
@@ -180,7 +180,7 @@ const Footer = () => {
               <li className="flex items-start gap-3">
                 <Mail
                   size={18}
-                  className="mt-0.5 shrink-0 text-[#DC2626]"
+                  className="mt-0.5 shrink-0 text-brand-accent"
                 />
                 <span>raihankabir1952@gmail.com</span>
               </li>
@@ -190,7 +190,7 @@ const Footer = () => {
 
         {/* Bottom Footer */}
         <div className="mt-14 border-t border-white/10 pt-8">
-          <div className="flex flex-col items-center justify-between gap-4 text-center text-sm text-gray-400 md:flex-row">
+          <div className="flex flex-col items-center justify-between gap-4 text-center text-sm text-ink-subtle md:flex-row">
             <p>
               © {currentYear} VitalBlood. All rights reserved.
             </p>
@@ -199,7 +199,7 @@ const Footer = () => {
               Made with
               <Heart
                 size={15}
-                className="fill-[#DC2626] text-[#DC2626]"
+                className="fill-brand-accent text-brand-accent"
               />
               for humanity
             </p>

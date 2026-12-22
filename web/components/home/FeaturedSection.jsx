@@ -36,22 +36,22 @@ const features = [
 
 const FeaturedSection = () => {
   return (
-    <section className="bg-[#F5F0E8] px-5 py-20 md:px-8 lg:py-24">
+    <section className="bg-soft px-5 py-20 md:px-8 lg:py-24">
       <div className="mx-auto max-w-7xl">
         {/* Section Heading */}
         <div className="mx-auto mb-16 max-w-2xl text-center">
-          <span className="mb-3 inline-block rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#7F1D1D]">
+          <span className="mb-3 inline-block rounded-full bg-surface px-4 py-2 text-sm font-semibold text-brand">
             Why VitalBlood?
           </span>
 
-          <h2 className="text-3xl font-bold text-[#252525] md:text-4xl">
+          <h2 className="text-3xl font-bold text-ink md:text-4xl">
             Making Blood Donation
-            <span className="block text-[#7F1D1D]">
+            <span className="block text-brand">
               Simple and Meaningful
             </span>
           </h2>
 
-          <p className="mt-4 text-base leading-7 text-gray-600">
+          <p className="mt-4 text-base leading-7 text-ink-muted-strong">
             We make it easier for donors and people in need to connect.
             Every connection brings us one step closer to saving a life.
           </p>
@@ -65,21 +65,21 @@ const FeaturedSection = () => {
             return (
               <div
                 key={feature.title}
-                className="group rounded-2xl border border-gray-100 bg-white p-7 transition-all duration-300 hover:-translate-y-2 hover:border-red-100 hover:shadow-xl"
+                className="group rounded-2xl border border-line-soft bg-surface p-7 transition-all duration-300 hover:-translate-y-2 hover:border-danger-line/60 hover:shadow-xl"
               >
-                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-red-50 text-[#7F1D1D] transition-colors duration-300 group-hover:bg-[#7F1D1D] group-hover:text-white">
+                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-danger-faint text-brand transition-colors duration-300 group-hover:bg-brand-fill group-hover:text-white">
                   <Icon size={28} strokeWidth={1.8} />
                 </div>
 
-                <h3 className="mb-3 text-lg font-bold text-[#252525]">
+                <h3 className="mb-3 text-lg font-bold text-ink">
                   {feature.title}
                 </h3>
 
-                <p className="mb-5 text-sm leading-7 text-gray-600">
+                <p className="mb-5 text-sm leading-7 text-ink-muted-strong">
                   {feature.description}
                 </p>
 
-                <div className="flex items-center gap-2 text-sm font-semibold text-[#7F1D1D]">
+                <div className="flex items-center gap-2 text-sm font-semibold text-brand">
                   <span>Learn More</span>
                   <ArrowRight
                     size={16}

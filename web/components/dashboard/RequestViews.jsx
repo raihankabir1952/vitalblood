@@ -13,21 +13,21 @@ const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api
   }/donations`;
 
 const NotFoundCard = ({ backHref, backLabel }) => (
-  <div className="rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-    <FileQuestion className="mx-auto mb-4 h-12 w-12 text-gray-400" />
+  <div className="rounded-xl border border-line bg-surface p-8 text-center shadow-sm">
+    <FileQuestion className="mx-auto mb-4 h-12 w-12 text-ink-subtle" />
 
-    <h2 className="text-xl font-semibold text-gray-800">
+    <h2 className="text-xl font-semibold text-ink-soft">
       Donation Request Not Found
     </h2>
 
-    <p className="mt-2 text-sm text-gray-500">
+    <p className="mt-2 text-sm text-ink-muted">
       This donation request may not exist or you may not have permission to
       access it.
     </p>
 
     <Link
       href={backHref}
-      className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#7F1D1D] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#651717]"
+      className="mt-6 inline-flex items-center gap-2 rounded-lg bg-brand-fill px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-fill-deeper"
     >
       <ArrowLeft size={16} />
       {backLabel}
@@ -36,19 +36,19 @@ const NotFoundCard = ({ backHref, backLabel }) => (
 );
 
 const RequestLoading = () => (
-  <div className="py-12 text-center text-sm text-gray-500">
+  <div className="py-12 text-center text-sm text-ink-muted">
     Loading donation request...
   </div>
 );
 
 const RequestError = ({ message, onRetry }) => (
-  <div className="rounded-xl border border-red-200 bg-white p-8 text-center">
-    <p className="text-sm text-red-600">{message}</p>
+  <div className="rounded-xl border border-danger-line bg-surface p-8 text-center">
+    <p className="text-sm text-brand-accent">{message}</p>
 
     <button
       type="button"
       onClick={onRetry}
-      className="mt-4 rounded-lg bg-[#7F1D1D] px-4 py-2 text-sm font-medium text-white hover:bg-[#651717]"
+      className="mt-4 rounded-lg bg-brand-fill px-4 py-2 text-sm font-medium text-white hover:bg-brand-fill-deeper"
     >
       Try Again
     </button>

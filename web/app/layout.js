@@ -1,9 +1,10 @@
 
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "sonner";
 import ConditionalLayout from "@/components/shared/ConditionalLayout";
 import AIChatbot from "@/components/AIChatbot";
+import ThemeProvider from "@/components/theme/ThemeProvider";
+import AppToaster from "@/components/theme/AppToaster";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,21 +25,19 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ConditionalLayout>
-          {children}
-        </ConditionalLayout>
+        <ThemeProvider>
+          <ConditionalLayout>
+            {children}
+          </ConditionalLayout>
 
-        <AIChatbot />
+          <AIChatbot />
 
-        <Toaster
-          position="top-center"
-          richColors
-          closeButton
-          duration={2000}
-        />
+          <AppToaster />
+        </ThemeProvider>
       </body>
     </html>
   );

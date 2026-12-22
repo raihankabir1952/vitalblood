@@ -8,15 +8,15 @@ import AccountRestrictedNotice from "@/components/dashboard/AccountRestrictedNot
 import { useSession } from "@/lib/auth-client";
 
 const SidebarFallback = () => (
-  <aside className="hidden h-screen w-64 shrink-0 border-r border-[#7F1D1D]/10 bg-[#F5F0E8] md:block">
+  <aside className="hidden h-screen w-64 shrink-0 border-r border-brand/10 bg-sidebar-bg md:block">
     <div className="space-y-3 p-4">
-      <div className="h-10 w-36 animate-pulse rounded-lg bg-[#7F1D1D]/10" />
-      <div className="h-px bg-[#7F1D1D]/10" />
+      <div className="h-10 w-36 animate-pulse rounded-lg bg-brand/10" />
+      <div className="h-px bg-brand/10" />
 
       {[0, 1, 2, 3].map((item) => (
         <div
           key={item}
-          className="h-9 w-full animate-pulse rounded-lg bg-[#7F1D1D]/10"
+          className="h-9 w-full animate-pulse rounded-lg bg-brand/10"
         />
       ))}
     </div>
@@ -36,8 +36,8 @@ const DashboardLayout = ({ children }) => {
   // Wait for authentication check
   if (isPending || !session) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F5F0E8]">
-        <p className="text-sm font-medium text-[#7F1D1D]">
+      <div className="flex min-h-screen items-center justify-center bg-page">
+        <p className="text-sm font-medium text-brand">
           Checking authentication...
         </p>
       </div>
@@ -48,7 +48,7 @@ const DashboardLayout = ({ children }) => {
     (session?.user?.status || "").toUpperCase() === "BLOCKED";
 
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex min-h-screen bg-dashboard">
       <Suspense fallback={<SidebarFallback />}>
         <Sidebar />
       </Suspense>

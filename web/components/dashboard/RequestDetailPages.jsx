@@ -17,7 +17,7 @@ export const DonorRequestDetailsPage = ({ requestId }) => {
     (session?.user?.status || "").toUpperCase() === "BLOCKED";
 
   if (isPending) {
-    return <p className="p-6 text-gray-500">Loading...</p>;
+    return <p className="p-6 text-ink-muted">Loading...</p>;
   }
 
   if (role !== "DONOR") {
@@ -48,7 +48,7 @@ export const DonorEditRequestPage = ({ requestId }) => {
   const role = (session?.user?.role || "").toUpperCase();
 
   if (isPending) {
-    return <p className="p-6 text-gray-500">Loading...</p>;
+    return <p className="p-6 text-ink-muted">Loading...</p>;
   }
 
   if (role !== "DONOR") {
@@ -78,7 +78,7 @@ export const AllRequestDetailsPage = ({ requestId }) => {
     (session?.user?.status || "").toUpperCase() === "BLOCKED";
 
   if (isPending) {
-    return <p className="p-6 text-gray-500">Loading...</p>;
+    return <p className="p-6 text-ink-muted">Loading...</p>;
   }
 
   if (role !== "ADMIN" && role !== "VOLUNTEER") {
@@ -112,7 +112,7 @@ export const AdminEditRequestPage = ({ requestId }) => {
   const role = (session?.user?.role || "").toUpperCase();
 
   if (isPending) {
-    return <p className="p-6 text-gray-500">Loading...</p>;
+    return <p className="p-6 text-ink-muted">Loading...</p>;
   }
 
   if (role !== "ADMIN") {

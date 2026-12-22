@@ -5,7 +5,7 @@ import { Home, LayoutDashboard, Droplets } from "lucide-react";
 
 export default function NotFound() {
     return (
-        <main className="min-h-screen bg-[#F5F0E8] flex items-center justify-center px-6 py-12">
+        <main className="min-h-screen bg-page flex items-center justify-center px-6 py-12">
             <div className="w-full max-w-xl text-center">
 
                 {/* Logo */}
@@ -22,24 +22,24 @@ export default function NotFound() {
 
                 {/* 404 Illustration */}
                 <div className="relative mb-6">
-                    <h1 className="text-[110px] sm:text-[150px] font-extrabold leading-none tracking-tighter text-[#7F1D1D]">
+                    <h1 className="text-[110px] sm:text-[150px] font-extrabold leading-none tracking-tighter text-brand">
                         404
                     </h1>
 
                     <div className="absolute top-0 right-10 sm:right-20 animate-bounce">
                         <Droplets
                             size={38}
-                            className="text-[#DC2626] fill-[#DC2626]"
+                            className="text-brand-accent fill-brand-accent"
                         />
                     </div>
                 </div>
 
                 {/* Message */}
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#252525] mb-4">
+                <h2 className="text-2xl sm:text-3xl font-bold text-ink mb-4">
                     Oops! This blood drop got lost! 🩸
                 </h2>
 
-                <p className="text-gray-600 text-base sm:text-lg leading-relaxed max-w-md mx-auto mb-9">
+                <p className="text-ink-muted-strong text-base sm:text-lg leading-relaxed max-w-md mx-auto mb-9">
                     Looks like this page has gone missing. Don't worry!
                     Even blood drops need directions sometimes.
                     Let's get you back on track.
@@ -49,7 +49,7 @@ export default function NotFound() {
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                     <Link
                         href="/"
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg bg-[#7F1D1D] text-white font-semibold hover:bg-[#991B1B] transition-all duration-300 hover:-translate-y-1 shadow-md"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg bg-brand-fill text-white font-semibold hover:bg-brand-fill-deep transition-all duration-300 hover:-translate-y-1 shadow-md"
                     >
                         <Home size={18} />
                         Back to Home
@@ -57,7 +57,7 @@ export default function NotFound() {
 
                     <Link
                         href="/dashboard"
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg border-2 border-[#7F1D1D] text-[#7F1D1D] font-semibold hover:bg-[#7F1D1D] hover:text-white transition-all duration-300"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg border-2 border-brand text-brand font-semibold hover:bg-brand-fill hover:text-white transition-all duration-300"
                     >
                         <LayoutDashboard size={18} />
                         Go to Dashboard
@@ -65,7 +65,7 @@ export default function NotFound() {
                 </div>
 
                 {/* Footer */}
-                <p className="mt-14 text-sm text-gray-500">
+                <p className="mt-14 text-sm text-ink-muted">
                     © 2026 VitalBlood. Every drop counts. ❤️        </p>
             </div>
         </main>

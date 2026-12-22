@@ -11,20 +11,20 @@ const ContactSection = () => {
   return (
     <section
       id="contact-us"
-      className="bg-white px-5 py-20 md:px-8 lg:py-24"
+      className="bg-surface px-5 py-20 md:px-8 lg:py-24"
     >
       <div className="mx-auto max-w-7xl">
         {/* Section Heading */}
         <div className="mx-auto mb-16 max-w-2xl text-center">
-          <span className="mb-3 inline-block rounded-full bg-red-50 px-4 py-2 text-sm font-semibold text-[#7F1D1D]">
+          <span className="mb-3 inline-block rounded-full bg-danger-faint px-4 py-2 text-sm font-semibold text-brand">
             Get In Touch
           </span>
 
-          <h2 className="text-3xl font-bold text-[#252525] md:text-4xl">
-            Contact <span className="text-[#7F1D1D]">Us</span>
+          <h2 className="text-3xl font-bold text-ink md:text-4xl">
+            Contact <span className="text-brand">Us</span>
           </h2>
 
-          <p className="mt-4 leading-7 text-gray-600">
+          <p className="mt-4 leading-7 text-ink-muted-strong">
             Have questions or need assistance? We are here to help.
             Feel free to get in touch with our team.
           </p>
@@ -32,9 +32,9 @@ const ContactSection = () => {
 
         <div className="grid gap-10 lg:grid-cols-2">
           {/* Contact Information */}
-          <div className="rounded-2xl bg-[#7F1D1D] p-8 text-white md:p-10">
+          <div className="rounded-2xl bg-brand-fill p-8 text-white md:p-10">
             <h3 className="mb-3 text-2xl font-bold">
-              Let's Talk
+              Let&apos;s Talk
             </h3>
 
             <p className="mb-10 leading-7 text-white/75">
@@ -94,12 +94,12 @@ const ContactSection = () => {
           </div>
 
           {/* Contact Form */}
-          <div className="rounded-2xl border border-gray-100 bg-[#F5F0E8]/40 p-8 md:p-10">
-            <h3 className="mb-2 text-2xl font-bold text-[#252525]">
+          <div className="rounded-2xl border border-line-soft bg-soft/40 p-8 md:p-10">
+            <h3 className="mb-2 text-2xl font-bold text-ink">
               Send Us a Message
             </h3>
 
-            <p className="mb-8 text-sm text-gray-600">
+            <p className="mb-8 text-sm text-ink-muted-strong">
               Fill out the form below and let us know how we can help.
             </p>
 
@@ -107,7 +107,7 @@ const ContactSection = () => {
               <div>
                 <label
                   htmlFor="name"
-                  className="mb-2 block text-sm font-semibold text-[#252525]"
+                  className="mb-2 block text-sm font-semibold text-ink"
                 >
                   Your Name
                 </label>
@@ -116,14 +116,14 @@ const ContactSection = () => {
                   type="text"
                   placeholder="Enter your name"
                   required
-                  className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#7F1D1D] focus:ring-2 focus:ring-[#7F1D1D]/10"
+                  className="w-full rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-2 block text-sm font-semibold text-[#252525]"
+                  className="mb-2 block text-sm font-semibold text-ink"
                 >
                   Email Address
                 </label>
@@ -132,14 +132,14 @@ const ContactSection = () => {
                   type="email"
                   placeholder="Enter your email"
                   required
-                  className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#7F1D1D] focus:ring-2 focus:ring-[#7F1D1D]/10"
+                  className="w-full rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="subject"
-                  className="mb-2 block text-sm font-semibold text-[#252525]"
+                  className="mb-2 block text-sm font-semibold text-ink"
                 >
                   Subject
                 </label>
@@ -148,14 +148,14 @@ const ContactSection = () => {
                   type="text"
                   placeholder="Enter subject"
                   required
-                  className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#7F1D1D] focus:ring-2 focus:ring-[#7F1D1D]/10"
+                  className="w-full rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="message"
-                  className="mb-2 block text-sm font-semibold text-[#252525]"
+                  className="mb-2 block text-sm font-semibold text-ink"
                 >
                   Message
                 </label>
@@ -164,13 +164,13 @@ const ContactSection = () => {
                   rows={5}
                   placeholder="Write your message..."
                   required
-                  className="w-full resize-none rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#7F1D1D] focus:ring-2 focus:ring-[#7F1D1D]/10"
+                  className="w-full resize-none rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-subtle outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10"
                 />
               </div>
 
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-6 py-3.5 font-semibold text-white transition hover:bg-[#DC2626]"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-fill px-6 py-3.5 font-semibold text-white transition hover:bg-brand-accent-fill"
               >
                 Send Message
                 <Send size={18} />

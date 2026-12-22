@@ -9,7 +9,7 @@ const EditRequestContent = async ({ params }) => {
 
 const AdminEditDonationRequestRoute = ({ params }) => {
   return (
-    <Suspense fallback={<p className="p-6 text-gray-500">Loading...</p>}>
+    <Suspense fallback={<p className="p-6 text-ink-muted">Loading...</p>}>
       <EditRequestContent params={params} />
     </Suspense>
   );

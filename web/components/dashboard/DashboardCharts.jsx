@@ -29,10 +29,10 @@ const STATUS_LABELS = {
 };
 
 const STATUS_COLORS = {
-  PENDING: "#D97706",
-  INPROGRESS: "#2563EB",
-  DONE: "#16A34A",
-  CANCELED: "#DC2626",
+  PENDING: "var(--vb-chart-warning)",
+  INPROGRESS: "var(--vb-chart-info)",
+  DONE: "var(--vb-chart-success)",
+  CANCELED: "var(--vb-chart-brand)",
 };
 
 const ROLE_LABELS = {
@@ -42,30 +42,39 @@ const ROLE_LABELS = {
 };
 
 const ROLE_COLORS = {
-  DONOR: "#7F1D1D",
-  VOLUNTEER: "#DC2626",
-  ADMIN: "#252525",
+  DONOR: "var(--vb-chart-brand)",
+  VOLUNTEER: "var(--vb-chart-accent)",
+  ADMIN: "var(--vb-chart-neutral)",
 };
 
 const DONATION_SERIES = [
-  { key: "requests", name: "Requests", color: "#7F1D1D" },
-  { key: "completed", name: "Completed", color: "#16A34A" },
+  { key: "requests", name: "Requests", color: "var(--vb-chart-brand)" },
+  { key: "completed", name: "Completed", color: "var(--vb-chart-success)" },
 ];
 
 const axisProps = {
-  tick: { fill: "#252525", fontSize: 12 },
-  axisLine: { stroke: "#D6D3D1" },
+  tick: { fill: "var(--vb-chart-tick)", fontSize: 12 },
+  axisLine: { stroke: "var(--vb-chart-axis)" },
   tickLine: false,
+};
+
+const legendStyle = {
+  fontSize: "12px",
+  paddingTop: "8px",
+  color: "var(--vb-chart-tick)",
 };
 
 const tooltipProps = {
   contentStyle: {
     borderRadius: "12px",
-    border: "1px solid rgba(127, 29, 29, 0.15)",
-    boxShadow: "0 8px 24px rgba(37, 37, 37, 0.08)",
+    background: "var(--vb-chart-tooltip-bg)",
+    border: "1px solid var(--vb-chart-tooltip-border)",
+    boxShadow: "var(--vb-chart-tooltip-shadow)",
     fontSize: "12px",
+    color: "var(--vb-ink)",
   },
-  labelStyle: { color: "#7F1D1D", fontWeight: 700 },
+  labelStyle: { color: "var(--vb-chart-label)", fontWeight: 700 },
+  itemStyle: { color: "var(--vb-chart-tick)" },
 };
 
 // Format BDT amount
@@ -82,10 +91,10 @@ const formatMonthTick = (label) => {
 const ChartCard = ({ title, description, className = "", children }) => {
   return (
     <section
-      className={`rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm ${className}`}
+      className={`rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm ${className}`}
     >
-      <h3 className="text-base font-bold text-[#7F1D1D]">{title}</h3>
-      <p className="mt-1 text-xs text-gray-500">{description}</p>
+      <h3 className="text-base font-bold text-brand">{title}</h3>
+      <p className="mt-1 text-xs text-ink-muted">{description}</p>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -93,7 +102,7 @@ const ChartCard = ({ title, description, className = "", children }) => {
 
 const EmptyState = ({ message }) => {
   return (
-    <div className="flex h-72 items-center justify-center rounded-xl bg-[#F5F0E8] px-4 text-center text-sm text-gray-500">
+    <div className="flex h-72 items-center justify-center rounded-xl bg-soft px-4 text-center text-sm text-ink-muted">
       {message}
     </div>
   );
@@ -102,10 +111,10 @@ const EmptyState = ({ message }) => {
 const AnalyticsHeader = () => {
   return (
     <div>
-      <h2 className="text-xl font-bold text-[#7F1D1D]">
+      <h2 className="text-xl font-bold text-brand">
         Analytics Overview
       </h2>
-      <p className="mt-1 text-sm text-gray-600">
+      <p className="mt-1 text-sm text-ink-muted-strong">
         Live insights from donation requests, users, and successful funding
         payments.
       </p>
@@ -138,11 +147,7 @@ const DonutChart = ({ data, emptyMessage }) => {
             ))}
           </Pie>
           <Tooltip {...tooltipProps} />
-          <Legend
-            iconType="circle"
-            iconSize={10}
-            wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }}
-          />
+          <Legend iconType="circle" iconSize={10} wrapperStyle={legendStyle} />
         </PieChart>
       </ResponsiveContainer>
     </div>
@@ -166,7 +171,7 @@ const MonthlyBarChart = ({ data, series, emptyMessage }) => {
           <CartesianGrid
             strokeDasharray="3 3"
             vertical={false}
-            stroke="#E7E5E4"
+            stroke="var(--vb-chart-grid)"
           />
           <XAxis
             dataKey="label"
@@ -176,11 +181,7 @@ const MonthlyBarChart = ({ data, series, emptyMessage }) => {
           />
           <YAxis width={44} allowDecimals={false} {...axisProps} />
           <Tooltip {...tooltipProps} />
-          <Legend
-            iconType="circle"
-            iconSize={10}
-            wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }}
-          />
+          <Legend iconType="circle" iconSize={10} wrapperStyle={legendStyle} />
           {series.map((line) => (
             <Bar
               key={line.key}
@@ -221,7 +222,7 @@ const MonthlyLineChart = ({
           <CartesianGrid
             strokeDasharray="3 3"
             vertical={false}
-            stroke="#E7E5E4"
+            stroke="var(--vb-chart-grid)"
           />
           <XAxis
             dataKey="label"
@@ -261,17 +262,17 @@ const FundingSummary = ({ totalFunds }) => {
   const hasFunding = Number(totalFunds || 0) > 0;
 
   return (
-    <div className="flex h-72 flex-col items-center justify-center rounded-xl bg-[#F5F0E8] px-4 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#DC2626]/10 text-[#DC2626]">
+    <div className="flex h-72 flex-col items-center justify-center rounded-xl bg-soft px-4 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-accent/10 text-brand-accent">
         <Wallet className="h-7 w-7" />
       </div>
-      <p className="mt-4 text-sm font-medium text-gray-600">
+      <p className="mt-4 text-sm font-medium text-ink-muted-strong">
         Total Successful Funding
       </p>
-      <p className="mt-1 text-3xl font-bold text-[#7F1D1D]">
+      <p className="mt-1 text-3xl font-bold text-brand">
         {formatTaka(totalFunds)}
       </p>
-      <p className="mt-2 text-xs text-gray-500">
+      <p className="mt-2 text-xs text-ink-muted">
         {hasFunding
           ? "Only successful payments are included."
           : "No successful funding payments have been recorded yet."}
@@ -286,13 +287,13 @@ const ChartsSkeleton = () => {
       {[1, 2, 3, 4].map((item) => (
         <div
           key={item}
-          className={`rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm ${
+          className={`rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm ${
             item > 2 ? "lg:col-span-2" : ""
           }`}
         >
-          <div className="h-4 w-40 rounded bg-gray-200" />
-          <div className="mt-2 h-3 w-56 max-w-full rounded bg-gray-100" />
-          <div className="mt-4 h-72 rounded-xl bg-[#F5F0E8]" />
+          <div className="h-4 w-40 rounded bg-line" />
+          <div className="mt-2 h-3 w-56 max-w-full rounded bg-elevated" />
+          <div className="mt-4 h-72 rounded-xl bg-soft" />
         </div>
       ))}
     </div>
@@ -382,15 +383,15 @@ const DashboardCharts = ({ role }) => {
     return (
       <div className="mt-8 space-y-5">
         <AnalyticsHeader />
-        <section className="rounded-2xl border border-[#DC2626]/20 bg-white p-8 text-center shadow-sm">
-          <p className="text-sm font-semibold text-[#252525]">
+        <section className="rounded-2xl border border-brand-accent/20 bg-surface p-8 text-center shadow-sm">
+          <p className="text-sm font-semibold text-ink">
             We could not load the dashboard analytics.
           </p>
-          <p className="mt-1 text-sm text-gray-500">{error}</p>
+          <p className="mt-1 text-sm text-ink-muted">{error}</p>
           <button
             type="button"
             onClick={handleRetry}
-            className="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-[#7F1D1D] px-5 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
+            className="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-brand-fill px-5 text-sm font-semibold text-white transition hover:bg-brand-accent-fill"
           >
             Try Again
           </button>
@@ -402,13 +403,13 @@ const DashboardCharts = ({ role }) => {
   const donationStatusData = (charts.donationStatus || []).map((item) => ({
     name: STATUS_LABELS[item.status] || item.status,
     value: Number(item.count || 0),
-    color: STATUS_COLORS[item.status] || "#7F1D1D",
+    color: STATUS_COLORS[item.status] || "var(--vb-chart-brand)",
   }));
 
   const userRoleData = (charts.userRoles || []).map((item) => ({
     name: ROLE_LABELS[item.role] || item.role,
     value: Number(item.count || 0),
-    color: ROLE_COLORS[item.role] || "#7F1D1D",
+    color: ROLE_COLORS[item.role] || "var(--vb-chart-brand)",
   }));
 
   const monthlyDonations = Array.isArray(charts.monthlyDonations)
@@ -466,7 +467,7 @@ const DashboardCharts = ({ role }) => {
               data={monthlyFunding}
               dataKey="amount"
               name="Successful Funding"
-              color="#DC2626"
+              color="var(--vb-chart-accent)"
               valueFormatter={formatTaka}
               emptyMessage="No successful funding has been recorded in the last 12 months."
             />
@@ -519,7 +520,7 @@ const DashboardCharts = ({ role }) => {
             data={monthlyDonations}
             dataKey="completed"
             name="Completed Donations"
-            color="#16A34A"
+            color="var(--vb-chart-success)"
             emptyMessage="No completed donations have been recorded in the last 12 months."
           />
         </ChartCard>

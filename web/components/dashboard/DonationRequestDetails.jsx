@@ -40,13 +40,13 @@ const formatTime = (time) => {
 
 const InfoRow = ({ icon: Icon, label, children }) => (
   <div className="flex items-start gap-3">
-    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#7F1D1D]/10 text-[#7F1D1D]">
+    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
       <Icon className="h-4 w-4" />
     </div>
 
     <div className="min-w-0">
-      <p className="text-xs font-medium text-gray-500">{label}</p>
-      <div className="mt-0.5 text-sm font-semibold break-words text-[#252525]">
+      <p className="text-xs font-medium text-ink-muted">{label}</p>
+      <div className="mt-0.5 text-sm font-semibold break-words text-ink">
         {children}
       </div>
     </div>
@@ -68,7 +68,7 @@ const DonationRequestDetails = ({
       <div>
         <Link
           href={backHref}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#7F1D1D] transition hover:text-[#DC2626]"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-brand transition hover:text-brand-accent"
         >
           <ArrowLeft className="h-4 w-4" />
           {backLabel}
@@ -76,20 +76,20 @@ const DonationRequestDetails = ({
       </div>
 
       {/* Header card */}
-      <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm sm:p-6">
+      <div className="rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-sm font-medium text-gray-500">
+            <p className="text-sm font-medium text-ink-muted">
               Donation Request Details
             </p>
-            <h1 className="mt-1 text-2xl font-bold text-[#7F1D1D] sm:text-3xl">
+            <h1 className="mt-1 text-2xl font-bold text-brand sm:text-3xl">
               {request.recipientName}
             </h1>
 
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <DonationStatusBadge status={request.status} />
 
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DC2626] px-3 py-1 text-xs font-bold text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent-fill px-3 py-1 text-xs font-bold text-white">
                 <Droplet className="h-3.5 w-3.5" />
                 {request.bloodGroup}
               </span>
@@ -99,7 +99,7 @@ const DonationRequestDetails = ({
           {editHref && (
             <Link
               href={editHref}
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-[#7F1D1D]/20 px-4 text-sm font-semibold text-[#7F1D1D] transition hover:bg-[#7F1D1D] hover:text-white"
+              className="inline-flex h-9 items-center justify-center rounded-lg border border-brand/20 px-4 text-sm font-semibold text-brand transition hover:bg-brand-fill hover:text-white"
             >
               Edit Request
             </Link>
@@ -109,8 +109,8 @@ const DonationRequestDetails = ({
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Recipient & hospital */}
-        <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="text-lg font-semibold text-[#7F1D1D]">
+        <div className="rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm sm:p-6">
+          <h2 className="text-lg font-semibold text-brand">
             Recipient & Hospital
           </h2>
 
@@ -134,8 +134,8 @@ const DonationRequestDetails = ({
         </div>
 
         {/* Schedule */}
-        <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="text-lg font-semibold text-[#7F1D1D]">
+        <div className="rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm sm:p-6">
+          <h2 className="text-lg font-semibold text-brand">
             Donation Schedule
           </h2>
 
@@ -159,8 +159,8 @@ const DonationRequestDetails = ({
         </div>
 
         {/* Requester */}
-        <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="text-lg font-semibold text-[#7F1D1D]">
+        <div className="rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm sm:p-6">
+          <h2 className="text-lg font-semibold text-brand">
             Requester Information
           </h2>
 
@@ -176,8 +176,8 @@ const DonationRequestDetails = ({
         </div>
 
         {/* Donor information */}
-        <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="text-lg font-semibold text-[#7F1D1D]">
+        <div className="rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm sm:p-6">
+          <h2 className="text-lg font-semibold text-brand">
             Donor Information
           </h2>
 
@@ -196,7 +196,7 @@ const DonationRequestDetails = ({
               </InfoRow>
             </div>
           ) : (
-            <p className="mt-5 rounded-xl bg-[#F5F0E8] px-4 py-6 text-center text-sm text-gray-600">
+            <p className="mt-5 rounded-xl bg-soft px-4 py-6 text-center text-sm text-ink-muted-strong">
               {request.status === "PENDING"
                 ? "No donor has accepted this request yet."
                 : "No donor is currently assigned to this request."}
@@ -205,13 +205,13 @@ const DonationRequestDetails = ({
         </div>
 
         {/* Message */}
-        <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-[#7F1D1D]">
+        <div className="rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm sm:p-6 lg:col-span-2">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-brand">
             <MessageSquareText className="h-5 w-5" />
             Request Message
           </h2>
 
-          <p className="mt-4 rounded-xl bg-[#F5F0E8] p-4 text-sm leading-7 text-[#252525]">
+          <p className="mt-4 rounded-xl bg-soft p-4 text-sm leading-7 text-ink">
             {request.requestMessage || "No message provided."}
           </p>
         </div>

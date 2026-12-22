@@ -106,7 +106,7 @@ export default function Hero() {
             }}
           />
 
-          <div className="absolute inset-0 bg-black/55" />
+          <div className="absolute inset-0 bg-overlay-strong" />
         </motion.div>
       </AnimatePresence>
 
@@ -126,12 +126,12 @@ export default function Hero() {
                 {slides[activeIndex].title}
               </h1>
 
-              <p className="mb-8 text-lg text-gray-200 md:text-xl">
+              <p className="mb-8 text-lg text-white/80 md:text-xl">
                 {slides[activeIndex].description}
               </p>
 
               <div className="flex flex-wrap gap-4">
-                <button className="rounded-lg bg-[#DC2626] px-7 py-3 font-semibold text-white transition hover:bg-[#B91C1C]">
+                <button className="rounded-lg bg-brand-accent-fill px-7 py-3 font-semibold text-white transition hover:bg-brand-fill-strong">
                   Become a Donor
                 </button>
 
@@ -148,7 +148,7 @@ export default function Hero() {
       <button
         onClick={prevSlide}
         aria-label="Previous slide"
-        className="absolute left-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white transition hover:bg-[#7F1D1D] md:left-8"
+        className="absolute left-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white transition hover:bg-brand-fill md:left-8"
       >
         &#10094;
       </button>
@@ -157,7 +157,7 @@ export default function Hero() {
       <button
         onClick={nextSlide}
         aria-label="Next slide"
-        className="absolute right-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white transition hover:bg-[#7F1D1D] md:right-8"
+        className="absolute right-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/40 p-3 text-white transition hover:bg-brand-fill md:right-8"
       >
         &#10095;
       </button>
@@ -171,7 +171,7 @@ export default function Hero() {
             aria-label={`Go to slide ${index + 1}`}
             className={`h-2.5 rounded-full transition-all duration-300 ${
               activeIndex === index
-                ? "w-8 bg-[#DC2626]"
+                ? "w-8 bg-brand-accent-fill"
                 : "w-2.5 bg-white/70"
             }`}
           />

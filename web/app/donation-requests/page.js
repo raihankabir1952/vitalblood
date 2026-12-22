@@ -73,7 +73,7 @@ const DonationRequestsPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-[#F5F0E8] pb-16">
+    <main className="min-h-screen bg-page pb-16">
       {/* Page Header Banner */}
       <section className="relative flex min-h-[320px] items-center justify-center overflow-hidden px-5 pt-20 text-center">
         <Image
@@ -85,7 +85,7 @@ const DonationRequestsPage = () => {
           className="object-cover"
         />
 
-        <div className="absolute inset-0 bg-black/55" />
+        <div className="absolute inset-0 bg-overlay-strong" />
 
         <div className="relative z-10 mx-auto max-w-3xl py-12 text-white">
           <div className="mb-4 flex justify-center">
@@ -107,18 +107,18 @@ const DonationRequestsPage = () => {
 
       {/* Requests Section */}
       <section className="mx-auto -mt-6 max-w-7xl px-5 md:px-8">
-        <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm md:p-8">
+        <div className="rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm md:p-8">
           <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-xl font-bold text-[#252525]">
+              <h2 className="text-xl font-bold text-ink">
                 Available Requests
               </h2>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-ink-muted">
                 Find someone who needs your blood donation.
               </p>
             </div>
 
-            <span className="w-fit rounded-full bg-[#7F1D1D]/10 px-4 py-2 text-sm font-semibold text-[#7F1D1D]">
+            <span className="w-fit rounded-full bg-brand/10 px-4 py-2 text-sm font-semibold text-brand">
               {requests.length} Available Requests
             </span>
           </div>
@@ -126,33 +126,33 @@ const DonationRequestsPage = () => {
           {/* Loading */}
           {isLoading ? (
             <div className="py-16 text-center">
-              <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#7F1D1D]/20 border-t-[#7F1D1D]" />
-              <p className="mt-4 text-sm text-gray-500">
+              <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-brand/20 border-t-brand-fill" />
+              <p className="mt-4 text-sm text-ink-muted">
                 Loading donation requests...
               </p>
             </div>
           ) : error ? (
             <div className="py-12 text-center">
-              <p className="text-sm text-red-600">{error}</p>
+              <p className="text-sm text-brand-accent">{error}</p>
 
               <button
                 onClick={() => setRefreshKey((prev) => prev + 1)}
-                className="mt-4 rounded-lg bg-[#7F1D1D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
+                className="mt-4 rounded-lg bg-brand-fill px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-accent-fill"
               >
                 Try Again
               </button>
             </div>
           ) : requests.length === 0 ? (
             <div className="py-16 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#7F1D1D]/10">
-                <Droplet className="h-8 w-8 text-[#7F1D1D]" />
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand/10">
+                <Droplet className="h-8 w-8 text-brand" />
               </div>
 
-              <h3 className="mt-5 text-lg font-bold text-[#252525]">
+              <h3 className="mt-5 text-lg font-bold text-ink">
                 No Donation Requests Available
               </h3>
 
-              <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
+              <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">
                 There are currently no pending blood donation requests.
                 Please check again later.
               </p>
@@ -165,46 +165,46 @@ const DonationRequestsPage = () => {
                 return (
                   <div
                     key={requestId}
-                    className="flex flex-col rounded-xl border border-[#7F1D1D]/10 bg-white p-5 transition hover:-translate-y-1 hover:shadow-lg"
+                    className="flex flex-col rounded-xl border border-brand/10 bg-surface p-5 transition hover:-translate-y-1 hover:shadow-lg"
                   >
                     {/* Blood Group */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="rounded-lg bg-red-50 p-2">
-                          <Droplet className="h-6 w-6 fill-red-600 text-red-600" />
+                        <div className="rounded-lg bg-danger-faint p-2">
+                          <Droplet className="h-6 w-6 fill-brand-accent text-brand-accent" />
                         </div>
 
-                        <span className="text-2xl font-bold text-[#7F1D1D]">
+                        <span className="text-2xl font-bold text-brand">
                           {request.bloodGroup}
                         </span>
                       </div>
 
-                      <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
+                      <span className="rounded-full bg-success-faint px-3 py-1 text-xs font-semibold text-success">
                         Pending
                       </span>
                     </div>
 
                     {/* Recipient */}
                     <div className="mt-5">
-                      <h3 className="text-lg font-bold text-[#252525]">
+                      <h3 className="text-lg font-bold text-ink">
                         {request.recipientName}
                       </h3>
 
-                      <p className="mt-1 flex items-center gap-2 text-sm text-gray-500">
+                      <p className="mt-1 flex items-center gap-2 text-sm text-ink-muted">
                         <UserRound className="h-4 w-4" />
                         Blood recipient
                       </p>
                     </div>
 
-                    <div className="my-5 border-t border-gray-100" />
+                    <div className="my-5 border-t border-line-soft" />
 
                     {/* Request Details */}
-                    <div className="space-y-4 text-sm text-gray-600">
+                    <div className="space-y-4 text-sm text-ink-muted-strong">
                       <div className="flex items-start gap-3">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#7F1D1D]" />
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
 
                         <div>
-                          <p className="font-semibold text-[#252525]">
+                          <p className="font-semibold text-ink">
                             Location
                           </p>
 
@@ -218,7 +218,7 @@ const DonationRequestsPage = () => {
                           </p>
 
                           {request.hospitalName && (
-                            <p className="mt-1 text-gray-500">
+                            <p className="mt-1 text-ink-muted">
                               {request.hospitalName}
                             </p>
                           )}
@@ -226,10 +226,10 @@ const DonationRequestsPage = () => {
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <CalendarDays className="h-4 w-4 shrink-0 text-[#7F1D1D]" />
+                        <CalendarDays className="h-4 w-4 shrink-0 text-brand" />
 
                         <div>
-                          <p className="font-semibold text-[#252525]">
+                          <p className="font-semibold text-ink">
                             Donation Date
                           </p>
                           <p className="mt-1">
@@ -239,10 +239,10 @@ const DonationRequestsPage = () => {
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <Clock className="h-4 w-4 shrink-0 text-[#7F1D1D]" />
+                        <Clock className="h-4 w-4 shrink-0 text-brand" />
 
                         <div>
-                          <p className="font-semibold text-[#252525]">
+                          <p className="font-semibold text-ink">
                             Donation Time
                           </p>
                           <p className="mt-1">
@@ -254,12 +254,12 @@ const DonationRequestsPage = () => {
 
                     {/* Additional Information */}
                     {request.requestMessage && (
-                      <div className="mt-5 rounded-lg bg-[#F5F0E8] p-3">
-                        <p className="text-xs font-semibold text-[#7F1D1D]">
+                      <div className="mt-5 rounded-lg bg-soft p-3">
+                        <p className="text-xs font-semibold text-brand">
                           Additional Information
                         </p>
 
-                        <p className="mt-1 text-sm leading-6 text-gray-600">
+                        <p className="mt-1 text-sm leading-6 text-ink-muted-strong">
                           {request.requestMessage}
                         </p>
                       </div>
@@ -269,7 +269,7 @@ const DonationRequestsPage = () => {
                     <div className="mt-auto pt-6">
                       <Link
                         href={`/donation-requests/${requestId}`}
-                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
+                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-fill px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-accent-fill"
                       >
                         <HeartHandshake className="h-4 w-4" />
                         View Details

@@ -68,21 +68,21 @@ const StatCards = () => {
       value: stats.totalUsers.toLocaleString("en-BD"),
       description: "Registered active users on the platform",
       icon: Users,
-      iconBox: "bg-[#7F1D1D]/10 text-[#7F1D1D]",
+      iconBox: "bg-brand/10 text-brand",
     },
     {
       title: "Total Funding",
       value: `৳ ${stats.totalFunds.toLocaleString("en-BD")}`,
       description: "Successful funds collected",
       icon: Wallet,
-      iconBox: "bg-[#DC2626]/10 text-[#DC2626]",
+      iconBox: "bg-brand-accent/10 text-brand-accent",
     },
     {
       title: "Total Blood Donation Requests",
       value: stats.totalRequests.toLocaleString("en-BD"),
       description: "Requests created across the platform",
       icon: HeartHandshake,
-      iconBox: "bg-amber-100 text-amber-800",
+      iconBox: "bg-warning-soft text-warning",
     },
   ];
 
@@ -94,15 +94,15 @@ const StatCards = () => {
         return (
           <div
             key={stat.title}
-            className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            className="rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-medium text-gray-600">
+                <p className="text-sm font-medium text-ink-muted-strong">
                   {stat.title}
                 </p>
 
-                <p className="mt-2 text-3xl font-bold text-[#7F1D1D]">
+                <p className="mt-2 text-3xl font-bold text-brand">
                   {loading ? "..." : stat.value}
                 </p>
               </div>
@@ -114,7 +114,7 @@ const StatCards = () => {
               </div>
             </div>
 
-            <p className="mt-4 text-xs text-gray-500">
+            <p className="mt-4 text-xs text-ink-muted">
               {stat.description}
             </p>
           </div>

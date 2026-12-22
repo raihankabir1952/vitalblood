@@ -27,21 +27,21 @@ export const STATUS_LABELS = {
 
 // Theme-friendly badges (no pink or green)
 export const STATUS_STYLES = {
-  PENDING: "bg-amber-100 text-amber-800 border-amber-200",
-  INPROGRESS: "bg-blue-100 text-blue-800 border-blue-200",
-  DONE: "bg-[#7F1D1D]/10 text-[#7F1D1D] border-[#7F1D1D]/20",
-  CANCELED: "bg-gray-200 text-gray-700 border-gray-300",
+  PENDING: "bg-warning-soft text-warning border-warning-line",
+  INPROGRESS: "bg-info-soft text-info border-info-line",
+  DONE: "bg-brand/10 text-brand border-brand/20",
+  CANCELED: "bg-neutral-soft text-neutral border-neutral-line",
 };
 
 export const USER_STATUS_STYLES = {
-  ACTIVE: "bg-[#7F1D1D]/10 text-[#7F1D1D] border-[#7F1D1D]/20",
-  BLOCKED: "bg-[#DC2626]/10 text-[#DC2626] border-[#DC2626]/20",
+  ACTIVE: "bg-brand/10 text-brand border-brand/20",
+  BLOCKED: "bg-brand-accent/10 text-brand-accent border-brand-accent/20",
 };
 
 export const ROLE_STYLES = {
-  DONOR: "bg-[#DC2626]/10 text-[#DC2626] border-[#DC2626]/20",
-  VOLUNTEER: "bg-blue-100 text-blue-800 border-blue-200",
-  ADMIN: "bg-[#7F1D1D] text-white border-[#7F1D1D]",
+  DONOR: "bg-brand-accent/10 text-brand-accent border-brand-accent/20",
+  VOLUNTEER: "bg-info-soft text-info border-info-line",
+  ADMIN: "bg-brand-fill text-white border-brand-fill",
 };
 
 export const ROLE_LABELS = {

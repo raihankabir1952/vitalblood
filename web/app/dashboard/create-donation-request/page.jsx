@@ -13,7 +13,7 @@ const CreateDonationRequestPage = () => {
   const role = (session?.user?.role || "DONOR").toUpperCase();
 
   if (isPending) {
-    return <p className="p-6 text-gray-500">Loading...</p>;
+    return <p className="p-6 text-ink-muted">Loading...</p>;
   }
 
   if (session?.user && role !== "DONOR") {
@@ -33,7 +33,7 @@ const CreateDonationRequestPage = () => {
         action={
           <Link
             href="/dashboard/my-donation-requests"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#7F1D1D] transition hover:text-[#DC2626]"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-brand transition hover:text-brand-accent"
           >
             <ArrowLeft className="h-4 w-4" />
             My Donation Requests

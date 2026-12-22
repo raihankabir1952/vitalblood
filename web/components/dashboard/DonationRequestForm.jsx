@@ -26,10 +26,10 @@ import {
 import { BLOOD_GROUPS } from "@/lib/donation-constants";
 
 const inputClass =
-  "h-10 bg-white focus-visible:border-[#7F1D1D] focus-visible:ring-[#7F1D1D]/20";
+  "h-10 bg-surface focus-visible:border-brand focus-visible:ring-brand/20";
 
 const selectClass =
-  "h-10 w-full bg-white focus-visible:border-[#7F1D1D] focus-visible:ring-[#7F1D1D]/20";
+  "h-10 w-full bg-surface focus-visible:border-brand focus-visible:ring-brand/20";
 
 const getFreshAccessToken = async () => {
   const apiUrl =
@@ -293,8 +293,8 @@ const DonationRequestForm = ({
 
   if (isPending) {
     return (
-      <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-6">
-        <p className="text-sm text-gray-500">Loading form...</p>
+      <div className="rounded-2xl border border-brand/10 bg-surface p-6">
+        <p className="text-sm text-ink-muted">Loading form...</p>
       </div>
     );
   }
@@ -304,7 +304,7 @@ const DonationRequestForm = ({
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm sm:p-6"
+        className="rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm sm:p-6"
       >
         <fieldset
           disabled={isBlocked || isSubmitting}
@@ -312,7 +312,7 @@ const DonationRequestForm = ({
         >
           {/* Requester Information */}
           <section>
-            <h2 className="text-lg font-semibold text-[#7F1D1D]">
+            <h2 className="text-lg font-semibold text-brand">
               Requester Information
             </h2>
 
@@ -323,7 +323,7 @@ const DonationRequestForm = ({
                   id="requesterName"
                   value={requesterName}
                   readOnly
-                  className={`${inputClass} cursor-not-allowed bg-gray-50`}
+                  className={`${inputClass} cursor-not-allowed bg-inert`}
                 />
               </div>
 
@@ -333,7 +333,7 @@ const DonationRequestForm = ({
                   id="requesterEmail"
                   value={requesterEmail}
                   readOnly
-                  className={`${inputClass} cursor-not-allowed bg-gray-50`}
+                  className={`${inputClass} cursor-not-allowed bg-inert`}
                 />
               </div>
             </div>
@@ -341,7 +341,7 @@ const DonationRequestForm = ({
 
           {/* Recipient Information */}
           <section>
-            <h2 className="text-lg font-semibold text-[#7F1D1D]">
+            <h2 className="text-lg font-semibold text-brand">
               Recipient Information
             </h2>
 
@@ -358,7 +358,7 @@ const DonationRequestForm = ({
                   className={inputClass}
                 />
                 {errors.recipientName && (
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-brand-accent">
                     {errors.recipientName}
                   </p>
                 )}
@@ -387,7 +387,7 @@ const DonationRequestForm = ({
                   </SelectContent>
                 </Select>
                 {errors.bloodGroup && (
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-brand-accent">
                     {errors.bloodGroup}
                   </p>
                 )}
@@ -421,7 +421,7 @@ const DonationRequestForm = ({
                 </Select>
 
                 {errors.recipientDistrict && (
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-brand-accent">
                     {errors.recipientDistrict}
                   </p>
                 )}
@@ -456,7 +456,7 @@ const DonationRequestForm = ({
                 </Select>
 
                 {errors.recipientUpazila && (
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-brand-accent">
                     {errors.recipientUpazila}
                   </p>
                 )}
@@ -474,7 +474,7 @@ const DonationRequestForm = ({
                   className={inputClass}
                 />
                 {errors.hospitalName && (
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-brand-accent">
                     {errors.hospitalName}
                   </p>
                 )}
@@ -489,10 +489,10 @@ const DonationRequestForm = ({
                   onChange={(e) =>
                     updateField("fullAddress", e.target.value)
                   }
-                  className="min-h-10 bg-white focus-visible:border-[#7F1D1D] focus-visible:ring-[#7F1D1D]/20"
+                  className="min-h-10 bg-surface focus-visible:border-brand focus-visible:ring-brand/20"
                 />
                 {errors.fullAddress && (
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-brand-accent">
                     {errors.fullAddress}
                   </p>
                 )}
@@ -502,7 +502,7 @@ const DonationRequestForm = ({
 
           {/* Donation Details */}
           <section>
-            <h2 className="text-lg font-semibold text-[#7F1D1D]">
+            <h2 className="text-lg font-semibold text-brand">
               Donation Details
             </h2>
 
@@ -519,7 +519,7 @@ const DonationRequestForm = ({
                   className={inputClass}
                 />
                 {errors.donationDate && (
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-brand-accent">
                     {errors.donationDate}
                   </p>
                 )}
@@ -537,7 +537,7 @@ const DonationRequestForm = ({
                   className={inputClass}
                 />
                 {errors.donationTime && (
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-brand-accent">
                     {errors.donationTime}
                   </p>
                 )}
@@ -552,10 +552,10 @@ const DonationRequestForm = ({
                   onChange={(e) =>
                     updateField("requestMessage", e.target.value)
                   }
-                  className="min-h-24 bg-white focus-visible:border-[#7F1D1D] focus-visible:ring-[#7F1D1D]/20"
+                  className="min-h-24 bg-surface focus-visible:border-brand focus-visible:ring-brand/20"
                 />
                 {errors.requestMessage && (
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-brand-accent">
                     {errors.requestMessage}
                   </p>
                 )}
@@ -564,13 +564,13 @@ const DonationRequestForm = ({
           </section>
 
           {/* Actions */}
-          <div className="flex flex-col-reverse gap-3 border-t border-[#7F1D1D]/10 pt-5 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 border-t border-brand/10 pt-5 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"
               onClick={() => router.back()}
               disabled={isSubmitting}
-              className="h-10 border-[#7F1D1D]/20 px-5 text-[#7F1D1D]"
+              className="h-10 border-brand/20 px-5 text-brand"
             >
               Cancel
             </Button>
@@ -578,7 +578,7 @@ const DonationRequestForm = ({
             <Button
               type="submit"
               disabled={isBlocked || isSubmitting}
-              className="h-10 bg-[#7F1D1D] px-5 text-white hover:bg-[#DC2626]"
+              className="h-10 bg-brand-fill px-5 text-white hover:bg-brand-accent-fill"
             >
               {isSubmitting ? (
                 "Please wait..."

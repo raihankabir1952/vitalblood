@@ -27,7 +27,7 @@ const formatDate = (date) => {
 const FundingTable = ({ fundings, emptyMessage }) => {
   if (!fundings.length) {
     return (
-      <div className="py-10 text-center text-gray-500">
+      <div className="py-10 text-center text-ink-muted">
         {emptyMessage}
       </div>
     );
@@ -37,7 +37,7 @@ const FundingTable = ({ fundings, emptyMessage }) => {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[650px] text-left">
         <thead>
-          <tr className="border-b border-gray-200 bg-[#F5F0E8] text-sm text-gray-700">
+          <tr className="border-b border-line bg-soft text-sm text-ink-soft">
             <th className="px-4 py-3 font-semibold">User Name</th>
             <th className="px-4 py-3 font-semibold">Email</th>
             <th className="px-4 py-3 font-semibold">Amount</th>
@@ -50,9 +50,9 @@ const FundingTable = ({ fundings, emptyMessage }) => {
           {fundings.map((funding) => (
             <tr
               key={funding._id}
-              className="border-b border-gray-100 text-sm text-gray-700 last:border-0 hover:bg-gray-50"
+              className="border-b border-line-soft text-sm text-ink-soft last:border-0 hover:bg-inert"
             >
-              <td className="px-4 py-4 font-medium text-gray-900">
+              <td className="px-4 py-4 font-medium text-ink">
                 {funding.userName || "Unknown User"}
               </td>
 
@@ -60,7 +60,7 @@ const FundingTable = ({ fundings, emptyMessage }) => {
                 {funding.userEmail || "Not Available"}
               </td>
 
-              <td className="px-4 py-4 font-semibold text-[#7F1D1D]">
+              <td className="px-4 py-4 font-semibold text-brand">
                 {formatAmount(funding.amount)}
               </td>
 
@@ -69,7 +69,7 @@ const FundingTable = ({ fundings, emptyMessage }) => {
               </td>
 
               <td className="px-4 py-4">
-                <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                <span className="rounded-full bg-success-soft px-3 py-1 text-xs font-semibold text-success">
                   {funding.paymentStatus}
                 </span>
               </td>
@@ -247,64 +247,64 @@ const FundingPage = () => {
 
   if (isPending || (userId && loading)) {
     return (
-      <div className="min-h-screen bg-[#F5F0E8] p-6 md:p-10">
-        <p className="text-gray-500">Loading funding data...</p>
+      <div className="min-h-screen bg-page p-6 md:p-10">
+        <p className="text-ink-muted">Loading funding data...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F0E8] p-6 md:p-10">
+    <div className="min-h-screen bg-page p-6 md:p-10">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[#7F1D1D]">
+        <h1 className="text-3xl font-bold text-brand">
           Funding
         </h1>
 
-        <p className="mt-2 text-gray-600">
+        <p className="mt-2 text-ink-muted-strong">
           Support VitalBlood and help save lives.
         </p>
       </div>
 
       {/* Summary Cards */}
       <div className="mb-8 grid gap-5 md:grid-cols-2">
-        <div className="rounded-xl border border-[#7F1D1D]/10 bg-white p-6 shadow-sm">
-          <p className="text-sm font-medium text-gray-500">
+        <div className="rounded-xl border border-brand/10 bg-surface p-6 shadow-sm">
+          <p className="text-sm font-medium text-ink-muted">
             Total Funds
           </p>
 
-          <h2 className="mt-2 text-3xl font-bold text-[#7F1D1D]">
+          <h2 className="mt-2 text-3xl font-bold text-brand">
             {formatAmount(totalFunds)}
           </h2>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm text-ink-muted">
             Total successful funding from all users.
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#7F1D1D]/10 bg-white p-6 shadow-sm">
-          <p className="text-sm font-medium text-gray-500">
+        <div className="rounded-xl border border-brand/10 bg-surface p-6 shadow-sm">
+          <p className="text-sm font-medium text-ink-muted">
             My Total Funds
           </p>
 
-          <h2 className="mt-2 text-3xl font-bold text-green-700">
+          <h2 className="mt-2 text-3xl font-bold text-success">
             {formatAmount(myTotalFunds)}
           </h2>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm text-ink-muted">
             Your total successful funding.
           </p>
         </div>
       </div>
 
       {/* Give Fund */}
-      <section className="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-6">
+      <section className="mb-8 rounded-xl border border-line bg-surface p-5 shadow-sm md:p-6">
         <div className="mb-5">
-          <h2 className="text-xl font-bold text-[#7F1D1D]">
+          <h2 className="text-xl font-bold text-brand">
             Give Fund
           </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-ink-muted">
             Enter an amount to support our organization.
           </p>
         </div>
@@ -316,7 +316,7 @@ const FundingPage = () => {
           <div className="w-full sm:max-w-sm">
             <label
               htmlFor="fundingAmount"
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className="mb-2 block text-sm font-medium text-ink-soft"
             >
               Funding Amount (BDT)
             </label>
@@ -337,7 +337,7 @@ const FundingPage = () => {
           <Button
             type="submit"
             disabled={paying || !amount || isBlocked}
-            className="bg-[#7F1D1D] text-white hover:bg-[#991B1B]"
+            className="bg-brand-fill text-white hover:bg-brand-fill-deep"
           >
             {paying ? "Redirecting..." : "Give Fund"}
           </Button>
@@ -345,13 +345,13 @@ const FundingPage = () => {
       </section>
 
       {/* All Funding History */}
-      <section className="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-6">
+      <section className="mb-8 rounded-xl border border-line bg-surface p-5 shadow-sm md:p-6">
         <div className="mb-5">
-          <h2 className="text-xl font-bold text-[#7F1D1D]">
+          <h2 className="text-xl font-bold text-brand">
             All Funding History
           </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-ink-muted">
             Successful funding records from all users.
           </p>
         </div>
@@ -363,13 +363,13 @@ const FundingPage = () => {
       </section>
 
       {/* My Funding History */}
-      <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-6">
+      <section className="rounded-xl border border-line bg-surface p-5 shadow-sm md:p-6">
         <div className="mb-5">
-          <h2 className="text-xl font-bold text-[#7F1D1D]">
+          <h2 className="text-xl font-bold text-brand">
             My Funding History
           </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-ink-muted">
             Your personal funding records.
           </p>
         </div>

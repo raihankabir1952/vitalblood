@@ -149,7 +149,7 @@ const AllBloodDonationRequestsPage = () => {
   };
 
   if (isPending) {
-    return <p className="p-6 text-gray-500">Loading...</p>;
+    return <p className="p-6 text-ink-muted">Loading...</p>;
   }
 
   if (!isAdmin && !isVolunteer) {
@@ -163,7 +163,7 @@ const AllBloodDonationRequestsPage = () => {
 
   if (loading) {
     return (
-      <p className="p-6 text-gray-500">
+      <p className="p-6 text-ink-muted">
         Loading donation requests...
       </p>
     );
@@ -172,7 +172,7 @@ const AllBloodDonationRequestsPage = () => {
   if (error) {
     return (
       <div className="p-6">
-        <p className="text-red-600">{error}</p>
+        <p className="text-brand-accent">{error}</p>
       </div>
     );
   }

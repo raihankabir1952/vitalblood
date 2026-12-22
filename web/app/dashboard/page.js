@@ -50,47 +50,47 @@
 //   }, [isPending, user, role]);
 
 //   if (isPending) {
-//     return <p className="p-6 text-gray-500">Loading dashboard...</p>;
+//     return <p className="p-6 text-ink-muted">Loading dashboard...</p>;
 //   }
 
 //   const getStatusStyle = (status) => {
 //     switch (status) {
 //       case "PENDING":
-//         return "bg-yellow-100 text-yellow-800";
+//         return "bg-warning-soft text-warning";
 
 //       case "INPROGRESS":
-//         return "bg-blue-100 text-blue-800";
+//         return "bg-info-soft text-info";
 
 //       case "COMPLETED":
-//         return "bg-green-100 text-green-800";
+//         return "bg-success-soft text-success";
 
 //       case "CANCELLED":
-//         return "bg-red-100 text-red-800";
+//         return "bg-danger-soft text-danger";
 
 //       default:
-//         return "bg-gray-100 text-gray-700";
+//         return "bg-elevated text-ink-soft";
 //     }
 //   };
 
 //   return (
-//     <div className="min-h-screen bg-[#F5F0E8] p-6 md:p-10">
+//     <div className="min-h-screen bg-soft p-6 md:p-10">
 //       {/* Welcome Section */}
 //       <div className="mb-8">
-//         <h1 className="text-3xl font-bold text-[#7F1D1D]">
+//         <h1 className="text-3xl font-bold text-brand">
 //           Welcome, {user?.name || "Donor"}!
 //         </h1>
 
 //         <div className="mt-3 flex items-center gap-2">
-//           <span className="text-sm font-medium text-gray-600">
+//           <span className="text-sm font-medium text-ink-muted-strong">
 //             Blood Group:
 //           </span>
 
-//           <span className="rounded-full bg-[#7F1D1D] px-3 py-1 text-sm font-semibold text-white">
+//           <span className="rounded-full bg-brand-fill px-3 py-1 text-sm font-semibold text-white">
 //             {user?.bloodGroup || "Not Available"}
 //           </span>
 //         </div>
 
-//         <p className="mt-2 text-gray-600">
+//         <p className="mt-2 text-ink-muted-strong">
 //           Manage your blood donation activities from here.
 //         </p>
 //       </div>
@@ -99,13 +99,13 @@
 //       {role === "DONOR" &&
 //         !loadingRequests &&
 //         requests.length > 0 && (
-//           <section className="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-6">
+//           <section className="mb-8 rounded-xl border border-line bg-surface p-5 shadow-sm md:p-6">
 //             <div className="mb-5">
-//               <h2 className="text-xl font-bold text-[#7F1D1D]">
+//               <h2 className="text-xl font-bold text-brand">
 //                 My Recent Donation Requests
 //               </h2>
 
-//               <p className="mt-1 text-sm text-gray-500">
+//               <p className="mt-1 text-sm text-ink-muted">
 //                 Your latest donation requests.
 //               </p>
 //             </div>
@@ -113,7 +113,7 @@
 //             <div className="overflow-x-auto">
 //               <table className="w-full min-w-[700px] text-left">
 //                 <thead>
-//                   <tr className="border-b border-gray-200 bg-[#F5F0E8] text-sm text-gray-700">
+//                   <tr className="border-b border-line bg-soft text-sm text-ink-soft">
 //                     <th className="px-4 py-3 font-semibold">
 //                       Recipient
 //                     </th>
@@ -140,14 +140,14 @@
 //                   {requests.map((request) => (
 //                     <tr
 //                       key={request.id}
-//                       className="border-b border-gray-100 text-sm text-gray-700 last:border-0 hover:bg-gray-50"
+//                       className="border-b border-line-soft text-sm text-ink-soft last:border-0 hover:bg-inert"
 //                     >
-//                       <td className="px-4 py-4 font-medium text-gray-900">
+//                       <td className="px-4 py-4 font-medium text-ink">
 //                         {request.recipientName}
 //                       </td>
 
 //                       <td className="px-4 py-4">
-//                         <span className="rounded-full bg-[#7F1D1D] px-3 py-1 text-xs font-semibold text-white">
+//                         <span className="rounded-full bg-brand-fill px-3 py-1 text-xs font-semibold text-white">
 //                           {request.bloodGroup}
 //                         </span>
 //                       </td>

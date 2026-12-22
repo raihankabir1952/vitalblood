@@ -153,67 +153,67 @@ const DashboardContent = () => {
   const getStatusStyle = (status) => {
     switch (status) {
       case "PENDING":
-        return "bg-yellow-100 text-yellow-800";
+        return "bg-warning-soft text-warning";
       case "INPROGRESS":
-        return "bg-blue-100 text-blue-800";
+        return "bg-info-soft text-info";
       case "DONE":
-        return "bg-green-100 text-green-800";
+        return "bg-success-soft text-success";
       case "CANCELED":
-        return "bg-red-100 text-red-800";
+        return "bg-danger-soft text-danger";
       default:
-        return "bg-gray-100 text-gray-700";
+        return "bg-elevated text-ink-soft";
     }
   };
 
   if (isPending) {
-    return <p className="p-6 text-gray-500">Loading dashboard...</p>;
+    return <p className="p-6 text-ink-muted">Loading dashboard...</p>;
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F0E8] p-6 md:p-10">
+    <div className="min-h-screen bg-page p-6 md:p-10">
       {/* Welcome Section */}
-      <section className="relative mb-8 overflow-hidden rounded-2xl border border-[#7F1D1D]/10 bg-white shadow-sm">
+      <section className="relative mb-8 overflow-hidden rounded-2xl border border-brand/10 bg-surface shadow-sm">
         {/* Decorative brand accents */}
-        <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-[#7F1D1D] via-[#DC2626] to-[#7F1D1D]/30" />
-        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#F5F0E8]" />
-        <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full border border-[#7F1D1D]/10" />
+        <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-brand-fill via-brand-accent-fill to-brand-fill/30" />
+        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-soft" />
+        <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full border border-brand/10" />
 
         <div className="relative flex flex-col gap-6 p-6 pl-7 sm:p-8 sm:pl-9 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#DC2626]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-accent">
               VitalBlood Dashboard
             </p>
 
-            <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-[#7F1D1D] sm:text-3xl">
+            <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-brand sm:text-3xl">
               {greeting}
             </h1>
 
             <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-2">
-              <p className="text-lg font-semibold text-[#252525] sm:text-xl">
+              <p className="text-lg font-semibold text-ink sm:text-xl">
                 {user?.name || "Donor"}
               </p>
 
-              <span className="rounded-full border border-[#7F1D1D]/15 bg-[#7F1D1D]/5 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#7F1D1D]">
+              <span className="rounded-full border border-brand/15 bg-brand/5 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-brand">
                 {role}
               </span>
             </div>
 
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-600">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-muted-strong">
               Welcome back to VitalBlood. Every drop counts. ❤️
             </p>
           </div>
 
-          <div className="flex w-full shrink-0 items-center gap-3 rounded-xl border border-[#7F1D1D]/10 bg-[#F5F0E8]/80 px-4 py-3 sm:w-fit sm:min-w-48">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#DC2626] shadow-sm ring-1 ring-[#7F1D1D]/10">
-              <Droplet className="h-5 w-5 fill-[#DC2626]" />
+          <div className="flex w-full shrink-0 items-center gap-3 rounded-xl border border-brand/10 bg-soft/80 px-4 py-3 sm:w-fit sm:min-w-48">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface text-brand-accent shadow-sm ring-1 ring-brand/10">
+              <Droplet className="h-5 w-5 fill-brand-accent" />
             </div>
 
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
                 Blood Group
               </p>
 
-              <p className="mt-0.5 text-base font-bold text-[#7F1D1D]">
+              <p className="mt-0.5 text-base font-bold text-brand">
                 {user?.bloodGroup || "Not Available"}
               </p>
             </div>
@@ -225,13 +225,13 @@ const DashboardContent = () => {
       {role === "DONOR" &&
         !loadingRequests &&
         requests.length > 0 && (
-          <section className="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-6">
+          <section className="mb-8 rounded-xl border border-line bg-surface p-5 shadow-sm md:p-6">
             <div className="mb-5">
-              <h2 className="text-xl font-bold text-[#7F1D1D]">
+              <h2 className="text-xl font-bold text-brand">
                 My Recent Donation Requests
               </h2>
 
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-ink-muted">
                 Your latest donation requests.
               </p>
             </div>
@@ -239,7 +239,7 @@ const DashboardContent = () => {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[850px] text-left">
                 <thead>
-                  <tr className="border-b border-gray-200 bg-[#F5F0E8] text-sm text-gray-700">
+                  <tr className="border-b border-line bg-soft text-sm text-ink-soft">
                     <th className="px-4 py-3 font-semibold">Recipient</th>
                     <th className="px-4 py-3 font-semibold">Blood Group</th>
                     <th className="px-4 py-3 font-semibold">Location</th>
@@ -254,14 +254,14 @@ const DashboardContent = () => {
                   {requests.map((request) => (
                     <tr
                       key={request.id}
-                      className="border-b border-gray-100 text-sm text-gray-700 last:border-0 hover:bg-gray-50"
+                      className="border-b border-line-soft text-sm text-ink-soft last:border-0 hover:bg-inert"
                     >
-                      <td className="px-4 py-4 font-medium text-gray-900">
+                      <td className="px-4 py-4 font-medium text-ink">
                         {request.recipientName}
                       </td>
 
                       <td className="px-4 py-4">
-                        <span className="rounded-full bg-[#7F1D1D] px-3 py-1 text-xs font-semibold text-white">
+                        <span className="rounded-full bg-brand-fill px-3 py-1 text-xs font-semibold text-white">
                           {request.bloodGroup}
                         </span>
                       </td>
@@ -291,14 +291,14 @@ const DashboardContent = () => {
 
                       <td className="px-4 py-4">
                         {isBlocked ? (
-                          <span className="text-xs text-gray-400">
+                          <span className="text-xs text-ink-subtle">
                             View only
                           </span>
                         ) : request.status === "INPROGRESS" ? (
                           <div className="flex items-center gap-2">
                             <Button
                               size="sm"
-                              className="bg-green-600 text-white hover:bg-green-700"
+                              className="bg-success-solid text-white hover:bg-success-solid-hover"
                               onClick={() =>
                                 setStatusTarget({
                                   id: request.id,
@@ -323,7 +323,7 @@ const DashboardContent = () => {
                             </Button>
                           </div>
                         ) : (
-                          <span className="text-xs text-gray-400">
+                          <span className="text-xs text-ink-subtle">
                             No actions
                           </span>
                         )}
@@ -378,8 +378,8 @@ const DashboardContent = () => {
               }}
               className={
                 statusTarget?.status === "DONE"
-                  ? "bg-green-600 hover:bg-green-700"
-                  : "bg-red-600 hover:bg-red-700"
+                  ? "bg-success-solid text-white hover:bg-success-solid-hover"
+                  : "bg-brand-accent-fill text-white hover:bg-brand-fill-strong"
               }
             >
               {updatingStatus ? "Updating..." : "Confirm"}

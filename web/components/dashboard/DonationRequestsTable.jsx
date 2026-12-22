@@ -179,11 +179,11 @@ const DonationRequestsTable = ({
     "inline-flex h-8 w-8 items-center justify-center rounded-lg transition";
 
   return (
-    <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white shadow-sm">
+    <div className="rounded-2xl border border-brand/10 bg-surface shadow-sm">
       {/* Status filter */}
-      <div className="flex flex-col gap-3 border-b border-[#7F1D1D]/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-brand/10 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-sm font-medium text-gray-600">
+          <span className="mr-1 text-sm font-medium text-ink-muted-strong">
             Filter by status:
           </span>
 
@@ -194,8 +194,8 @@ const DonationRequestsTable = ({
               onClick={() => handleFilterChange(status)}
               className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
                 statusFilter === status
-                  ? "border-[#7F1D1D] bg-[#7F1D1D] text-white"
-                  : "border-[#7F1D1D]/20 bg-white text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
+                  ? "border-brand bg-brand-fill text-white"
+                  : "border-brand/20 bg-surface text-brand hover:bg-brand/10"
               }`}
             >
               {status === "ALL" ? "All" : STATUS_LABELS[status]}
@@ -203,7 +203,7 @@ const DonationRequestsTable = ({
           ))}
         </div>
 
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-ink-muted">
           {filteredRequests.length} request
           {filteredRequests.length === 1 ? "" : "s"} found
         </p>
@@ -211,15 +211,15 @@ const DonationRequestsTable = ({
 
       {filteredRequests.length === 0 ? (
         <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#7F1D1D]/10 text-[#7F1D1D]">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand/10 text-brand">
             <Inbox className="h-8 w-8" />
           </div>
 
-          <h3 className="mt-4 text-lg font-semibold text-[#252525]">
+          <h3 className="mt-4 text-lg font-semibold text-ink">
             No donation requests found
           </h3>
 
-          <p className="mt-1 max-w-sm text-sm text-gray-500">
+          <p className="mt-1 max-w-sm text-sm text-ink-muted">
             {statusFilter === "ALL"
               ? "There are no donation requests to show right now."
               : `There are no requests with the "${STATUS_LABELS[statusFilter]}" status.`}
@@ -228,7 +228,7 @@ const DonationRequestsTable = ({
           {emptyAction && !isBlocked && (
             <Link
               href={emptyAction.href}
-              className="mt-5 rounded-lg bg-[#7F1D1D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
+              className="mt-5 rounded-lg bg-brand-fill px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-accent-fill"
             >
               {emptyAction.label}
             </Link>
@@ -238,36 +238,36 @@ const DonationRequestsTable = ({
         <>
           <Table className="min-w-[1050px]">
             <TableHeader>
-              <TableRow className="bg-[#F5F0E8]/60 hover:bg-[#F5F0E8]/60">
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
+              <TableRow className="bg-soft/60 hover:bg-soft/60">
+                <TableHead className="px-4 font-semibold text-brand">
                   Recipient Name
                 </TableHead>
 
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
+                <TableHead className="px-4 font-semibold text-brand">
                   Recipient Location
                 </TableHead>
 
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
+                <TableHead className="px-4 font-semibold text-brand">
                   Donation Date
                 </TableHead>
 
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
+                <TableHead className="px-4 font-semibold text-brand">
                   Donation Time
                 </TableHead>
 
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
+                <TableHead className="px-4 font-semibold text-brand">
                   Blood Group
                 </TableHead>
 
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
+                <TableHead className="px-4 font-semibold text-brand">
                   Donation Status
                 </TableHead>
 
-                <TableHead className="px-4 font-semibold text-[#7F1D1D]">
+                <TableHead className="px-4 font-semibold text-brand">
                   Donor Information
                 </TableHead>
 
-                <TableHead className="px-4 text-right font-semibold text-[#7F1D1D]">
+                <TableHead className="px-4 text-right font-semibold text-brand">
                   Actions
                 </TableHead>
               </TableRow>
@@ -298,27 +298,27 @@ const DonationRequestsTable = ({
 
                 return (
                   <TableRow key={request.id} className="align-top">
-                    <TableCell className="px-4 py-4 font-semibold text-[#252525]">
+                    <TableCell className="px-4 py-4 font-semibold text-ink">
                       {request.recipientName}
                     </TableCell>
 
-                    <TableCell className="px-4 py-4 whitespace-normal text-gray-600">
+                    <TableCell className="px-4 py-4 whitespace-normal text-ink-muted-strong">
                       <p>{request.recipientDistrict}</p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-ink-muted">
                         {request.recipientUpazila}
                       </p>
                     </TableCell>
 
-                    <TableCell className="px-4 py-4 text-gray-600">
+                    <TableCell className="px-4 py-4 text-ink-muted-strong">
                       {formatDate(request.donationDate)}
                     </TableCell>
 
-                    <TableCell className="px-4 py-4 text-gray-600">
+                    <TableCell className="px-4 py-4 text-ink-muted-strong">
                       {formatTime(request.donationTime)}
                     </TableCell>
 
                     <TableCell className="px-4 py-4">
-                      <span className="inline-flex rounded-full bg-[#DC2626] px-3 py-1 text-xs font-bold text-white">
+                      <span className="inline-flex rounded-full bg-brand-accent-fill px-3 py-1 text-xs font-bold text-white">
                         {request.bloodGroup}
                       </span>
                     </TableCell>
@@ -330,37 +330,37 @@ const DonationRequestsTable = ({
                     <TableCell className="px-4 py-4 whitespace-normal">
                       {isDonor ? (
                         donorName ? (
-                          <span className="text-sm font-semibold text-[#252525]">
+                          <span className="text-sm font-semibold text-ink">
                             {donorName}
                           </span>
                         ) : (
-                          <span className="text-sm text-gray-400">
+                          <span className="text-sm text-ink-subtle">
                             Not assigned
                           </span>
                         )
                       ) : hasDonorInfo ? (
                         <div className="min-w-[170px] space-y-1 text-sm">
-                          <p className="font-semibold text-[#252525]">
+                          <p className="font-semibold text-ink">
                             {donor.name || "—"}
                           </p>
 
-                          <p className="break-all text-xs text-gray-600">
+                          <p className="break-all text-xs text-ink-muted-strong">
                             {donor.email || "—"}
                           </p>
 
                           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                            <span className="inline-flex rounded-full bg-[#DC2626]/10 px-2 py-0.5 font-semibold text-[#7F1D1D]">
+                            <span className="inline-flex rounded-full bg-brand-accent/10 px-2 py-0.5 font-semibold text-brand">
                               {donor.bloodGroup || "—"}
                             </span>
 
-                            <span className="text-gray-600">
+                            <span className="text-ink-muted-strong">
                               {donor.district || "—"}
                               {donor.upazila ? `, ${donor.upazila}` : ""}
                             </span>
                           </div>
                         </div>
                       ) : (
-                        <span className="text-sm text-gray-400">
+                        <span className="text-sm text-ink-subtle">
                           No donor assigned
                         </span>
                       )}
@@ -369,7 +369,7 @@ const DonationRequestsTable = ({
                     <TableCell className="px-4 py-4">
                       <div className="flex flex-col items-end gap-2">
                         {isBlocked && (
-                          <span className="text-xs text-gray-400">
+                          <span className="text-xs text-ink-subtle">
                             View only
                           </span>
                         )}
@@ -377,7 +377,7 @@ const DonationRequestsTable = ({
                         {/* Admin status update */}
                         {isAdmin && !isBlocked && (
                           <div className="flex items-center gap-2">
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs text-ink-muted">
                               Update:
                             </span>
 
@@ -394,7 +394,7 @@ const DonationRequestsTable = ({
                               <SelectTrigger
                                 size="sm"
                                 aria-label="Update donation status"
-                                className="w-32 bg-white"
+                                className="w-32 bg-surface"
                               >
                                 <SelectValue />
                               </SelectTrigger>
@@ -415,7 +415,7 @@ const DonationRequestsTable = ({
                           !isBlocked &&
                           (request.status === "PENDING" || isInProgress) && (
                             <div className="flex items-center gap-2">
-                              <span className="text-xs text-gray-500">
+                              <span className="text-xs text-ink-muted">
                                 Update:
                               </span>
 
@@ -432,7 +432,7 @@ const DonationRequestsTable = ({
                                 <SelectTrigger
                                   size="sm"
                                   aria-label="Update donation status"
-                                  className="w-32 bg-white"
+                                  className="w-32 bg-surface"
                                 >
                                   <SelectValue />
                                 </SelectTrigger>
@@ -452,7 +452,7 @@ const DonationRequestsTable = ({
                           !isBlocked &&
                           request.status !== "PENDING" &&
                           !isInProgress && (
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-ink-subtle">
                               No status action
                             </span>
                           )}
@@ -463,7 +463,7 @@ const DonationRequestsTable = ({
                             href={`${detailBasePath}/${request.id}`}
                             aria-label="View request details"
                             title="View"
-                            className={`${iconLinkClass} text-[#7F1D1D] hover:bg-[#7F1D1D]/10`}
+                            className={`${iconLinkClass} text-brand hover:bg-brand/10`}
                           >
                             <Eye className="h-4 w-4" />
                           </Link>
@@ -475,7 +475,7 @@ const DonationRequestsTable = ({
                                 href={`${editBasePath}/${request.id}`}
                                 aria-label="Edit request"
                                 title="Edit"
-                                className={`${iconLinkClass} text-blue-700 hover:bg-blue-50`}
+                                className={`${iconLinkClass} text-info hover:bg-info-soft/60`}
                               >
                                 <Pencil className="h-4 w-4" />
                               </Link>
@@ -489,7 +489,7 @@ const DonationRequestsTable = ({
                                 onClick={() => setDeleteTarget(request)}
                                 aria-label="Delete request"
                                 title="Delete"
-                                className={`${iconLinkClass} text-[#DC2626] hover:bg-[#DC2626]/10`}
+                                className={`${iconLinkClass} text-brand-accent hover:bg-brand-accent/10`}
                               >
                                 <Trash2 className="h-4 w-4" />
                               </button>
@@ -504,14 +504,14 @@ const DonationRequestsTable = ({
           </Table>
 
           {/* Pagination */}
-          <div className="flex flex-col gap-3 border-t border-[#7F1D1D]/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-gray-500">
+          <div className="flex flex-col gap-3 border-t border-brand/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink-muted">
               Showing{" "}
-              <span className="font-semibold text-[#252525]">
+              <span className="font-semibold text-ink">
                 {paginatedRequests.length}
               </span>{" "}
               of{" "}
-              <span className="font-semibold text-[#252525]">
+              <span className="font-semibold text-ink">
                 {filteredRequests.length}
               </span>{" "}
               requests
@@ -524,13 +524,13 @@ const DonationRequestsTable = ({
                 size="sm"
                 disabled={safePage <= 1}
                 onClick={() => setPage(safePage - 1)}
-                className="border-[#7F1D1D]/20 text-[#7F1D1D]"
+                className="border-brand/20 text-brand"
               >
                 <ChevronLeft className="h-4 w-4" />
                 Previous
               </Button>
 
-              <span className="px-2 text-sm font-medium text-gray-600">
+              <span className="px-2 text-sm font-medium text-ink-muted-strong">
                 Page {safePage} of {totalPages}
               </span>
 
@@ -540,7 +540,7 @@ const DonationRequestsTable = ({
                 size="sm"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage(safePage + 1)}
-                className="border-[#7F1D1D]/20 text-[#7F1D1D]"
+                className="border-brand/20 text-brand"
               >
                 Next
                 <ChevronRight className="h-4 w-4" />
@@ -567,7 +567,7 @@ const DonationRequestsTable = ({
 
             <AlertDialogDescription>
               Are you sure you want to change the status of{" "}
-              <span className="font-semibold text-[#252525]">
+              <span className="font-semibold text-ink">
                 {statusTarget?.request?.recipientName}
               </span>{" "}
               from{" "}
@@ -577,7 +577,7 @@ const DonationRequestsTable = ({
                   : ""}
               </span>{" "}
               to{" "}
-              <span className="font-semibold text-[#7F1D1D]">
+              <span className="font-semibold text-brand">
                 {statusTarget?.newStatus
                   ? STATUS_LABELS[statusTarget.newStatus]
                   : ""}
@@ -595,7 +595,7 @@ const DonationRequestsTable = ({
               type="button"
               disabled={isUpdatingStatus}
               onClick={confirmStatusUpdate}
-              className="bg-[#7F1D1D] text-white hover:bg-[#651717]"
+              className="bg-brand-fill text-white hover:bg-brand-fill-deeper"
             >
               {isUpdatingStatus ? "Updating..." : "Confirm"}
             </Button>
@@ -618,7 +618,7 @@ const DonationRequestsTable = ({
 
             <AlertDialogDescription>
               This will permanently remove the request for{" "}
-              <span className="font-semibold text-[#252525]">
+              <span className="font-semibold text-ink">
                 {deleteTarget?.recipientName}
               </span>
               . This action cannot be undone.
@@ -630,7 +630,7 @@ const DonationRequestsTable = ({
 
             <AlertDialogAction
               onClick={confirmDelete}
-              className="bg-[#DC2626] text-white hover:bg-[#B91C1C]"
+              className="bg-brand-accent-fill text-white hover:bg-brand-fill-strong"
             >
               Delete
             </AlertDialogAction>

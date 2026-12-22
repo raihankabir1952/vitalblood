@@ -73,7 +73,7 @@ const MyDonationRequestsPage = () => {
   }, [isPending, session, role]);
 
   if (isPending) {
-    return <p className="p-6 text-gray-500">Loading...</p>;
+    return <p className="p-6 text-ink-muted">Loading...</p>;
   }
 
   if (session?.user && role !== "DONOR") {
@@ -142,7 +142,7 @@ const MyDonationRequestsPage = () => {
           isBlocked ? null : (
             <Link
               href="/dashboard/create-donation-request"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#7F1D1D] px-4 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-brand-fill px-4 text-sm font-semibold text-white transition hover:bg-brand-accent-fill"
             >
               <Plus className="h-4 w-4" />
               Create Donation Request
@@ -152,18 +152,18 @@ const MyDonationRequestsPage = () => {
       />
 
       {isLoading && session?.user && role === "DONOR" ? (
-        <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white px-6 py-16 text-center">
-          <p className="text-sm text-gray-500">
+        <div className="rounded-2xl border border-brand/10 bg-surface px-6 py-16 text-center">
+          <p className="text-sm text-ink-muted">
             Loading donation requests...
           </p>
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-red-200 bg-white px-6 py-12 text-center">
-          <p className="text-sm text-red-600">{error}</p>
+        <div className="rounded-2xl border border-danger-line bg-surface px-6 py-12 text-center">
+          <p className="text-sm text-brand-accent">{error}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-4 rounded-lg bg-[#7F1D1D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#DC2626]"
+            className="mt-4 rounded-lg bg-brand-fill px-4 py-2 text-sm font-semibold text-white hover:bg-brand-accent-fill"
           >
             Try Again
           </button>

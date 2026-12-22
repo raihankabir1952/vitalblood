@@ -153,14 +153,14 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
   };
 
   if (isPending || !user) {
-    return <p className="p-6 text-gray-500">Checking authentication...</p>;
+    return <p className="p-6 text-ink-muted">Checking authentication...</p>;
   }
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-[#F5F0E8] px-4 pb-16 pt-28 sm:px-6">
+      <main className="min-h-screen bg-page px-4 pb-16 pt-28 sm:px-6">
         <div className="mx-auto max-w-5xl">
-          <p className="py-12 text-center text-sm text-gray-500">
+          <p className="py-12 text-center text-sm text-ink-muted">
             Loading donation request...
           </p>
         </div>
@@ -170,14 +170,14 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
 
   if (error) {
     return (
-      <main className="min-h-screen bg-[#F5F0E8] px-4 pb-16 pt-28 sm:px-6">
+      <main className="min-h-screen bg-page px-4 pb-16 pt-28 sm:px-6">
         <div className="mx-auto max-w-5xl">
-          <div className="rounded-xl border border-red-200 bg-white p-8 text-center">
-            <p className="text-sm text-red-600">{error}</p>
+          <div className="rounded-xl border border-danger-line bg-surface p-8 text-center">
+            <p className="text-sm text-brand-accent">{error}</p>
 
             <Link
               href="/donation-requests"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#7F1D1D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-brand-fill px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-accent-fill"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to Donation Requests
@@ -190,23 +190,23 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
 
   if (!request) {
     return (
-      <main className="min-h-screen bg-[#F5F0E8] px-4 pb-16 pt-28 sm:px-6">
+      <main className="min-h-screen bg-page px-4 pb-16 pt-28 sm:px-6">
         <div className="mx-auto max-w-5xl">
-          <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white p-8 text-center shadow-sm">
-            <FileQuestion className="mx-auto mb-4 h-12 w-12 text-gray-400" />
+          <div className="rounded-2xl border border-brand/10 bg-surface p-8 text-center shadow-sm">
+            <FileQuestion className="mx-auto mb-4 h-12 w-12 text-ink-subtle" />
 
-            <h1 className="text-xl font-semibold text-[#252525]">
+            <h1 className="text-xl font-semibold text-ink">
               Donation Request Not Found
             </h1>
 
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-ink-muted">
               This donation request may not exist, may no longer be pending,
               or you may not have permission to view it.
             </p>
 
             <Link
               href="/donation-requests"
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#7F1D1D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#DC2626]"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-brand-fill px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-accent-fill"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to Donation Requests
@@ -222,7 +222,7 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
   const canDonate = request.status === "PENDING" && !isOwnRequest;
 
   return (
-    <main className="min-h-screen bg-[#F5F0E8] px-4 pb-16 pt-28 sm:px-6">
+    <main className="min-h-screen bg-page px-4 pb-16 pt-28 sm:px-6">
       <div className="mx-auto max-w-5xl">
         <DashboardPageHeader
           title="Blood Donation Request Details"
@@ -237,15 +237,15 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
           backLabel="Back to Donation Requests"
         />
 
-        <div className="mt-6 rounded-2xl border border-[#7F1D1D]/10 bg-white p-5 shadow-sm sm:p-6">
+        <div className="mt-6 rounded-2xl border border-brand/10 bg-surface p-5 shadow-sm sm:p-6">
           {isOwnRequest && (
-            <p className="mb-4 text-sm text-gray-600">
+            <p className="mb-4 text-sm text-ink-muted-strong">
               You cannot donate to your own donation request.
             </p>
           )}
 
           {!isOwnRequest && request.status !== "PENDING" && (
-            <p className="mb-4 text-sm text-gray-600">
+            <p className="mb-4 text-sm text-ink-muted-strong">
               This donation request is no longer available for donation.
             </p>
           )}
@@ -256,7 +256,7 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
             onClick={() => {
               if (!isBlocked) setIsDialogOpen(true);
             }}
-            className="h-11 w-full bg-[#7F1D1D] px-8 text-white hover:bg-[#DC2626] sm:w-auto"
+            className="h-11 w-full bg-brand-fill px-8 text-white hover:bg-brand-accent-fill sm:w-auto"
           >
             <HeartHandshake className="h-4 w-4" />
             Donate
@@ -289,7 +289,7 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
                 id="donorName"
                 value={user?.name || ""}
                 readOnly
-                className="cursor-not-allowed bg-gray-50"
+                className="cursor-not-allowed bg-inert"
               />
             </div>
 
@@ -300,7 +300,7 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
                 type="email"
                 value={user?.email || ""}
                 readOnly
-                className="cursor-not-allowed bg-gray-50"
+                className="cursor-not-allowed bg-inert"
               />
             </div>
           </div>
@@ -311,7 +311,7 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
               variant="outline"
               disabled={isSubmitting}
               onClick={() => setIsDialogOpen(false)}
-              className="border-[#7F1D1D]/20 text-[#7F1D1D]"
+              className="border-brand/20 text-brand"
             >
               Cancel
             </Button>
@@ -320,7 +320,7 @@ const PublicDonationRequestDetailsPage = ({ requestId }) => {
               type="button"
               disabled={isSubmitting}
               onClick={handleConfirmDonation}
-              className="bg-[#7F1D1D] text-white hover:bg-[#DC2626]"
+              className="bg-brand-fill text-white hover:bg-brand-accent-fill"
             >
               {isSubmitting ? "Confirming..." : "Confirm Donation"}
             </Button>

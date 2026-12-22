@@ -60,7 +60,7 @@ const ACTION_CONFIG = {
     confirmLabel: "Block User",
     description:
       "Blocked users can browse information, but all data-changing actions will be disabled.",
-    confirmClass: "bg-[#DC2626] text-white hover:bg-[#B91C1C]",
+    confirmClass: "bg-brand-accent-fill text-white hover:bg-brand-fill-strong",
     success: "User blocked successfully.",
   },
   UNBLOCK: {
@@ -68,7 +68,7 @@ const ACTION_CONFIG = {
     confirmLabel: "Unblock User",
     description:
       "This user will regain access to their normal VitalBlood account features.",
-    confirmClass: "bg-[#7F1D1D] text-white hover:bg-[#7F1D1D]/90",
+    confirmClass: "bg-brand-fill text-white hover:bg-brand-fill/90",
     success: "User unblocked successfully.",
   },
   MAKE_VOLUNTEER: {
@@ -76,7 +76,7 @@ const ACTION_CONFIG = {
     confirmLabel: "Make Volunteer",
     description:
       "This user will be able to view all donation requests and update their status.",
-    confirmClass: "bg-[#7F1D1D] text-white hover:bg-[#7F1D1D]/90",
+    confirmClass: "bg-brand-fill text-white hover:bg-brand-fill/90",
     success: "User role updated to Volunteer (demo only).",
   },
   MAKE_ADMIN: {
@@ -84,7 +84,7 @@ const ACTION_CONFIG = {
     confirmLabel: "Make Admin",
     description:
       "Admins can manage users and all blood donation requests across the platform.",
-    confirmClass: "bg-[#7F1D1D] text-white hover:bg-[#7F1D1D]/90",
+    confirmClass: "bg-brand-fill text-white hover:bg-brand-fill/90",
     success: "User role updated to Admin (demo only).",
   },
 };
@@ -177,7 +177,7 @@ const AllUsersPage = () => {
   }, [isPending, role]);
 
   if (isPending) {
-    return <p className="p-6 text-gray-500">Loading...</p>;
+    return <p className="p-6 text-ink-muted">Loading...</p>;
   }
 
   if (role !== "ADMIN") {
@@ -282,11 +282,11 @@ const AllUsersPage = () => {
         description="View and manage all registered users on VitalBlood."
       />
 
-      <div className="rounded-2xl border border-[#7F1D1D]/10 bg-white shadow-sm">
+      <div className="rounded-2xl border border-brand/10 bg-surface shadow-sm">
         {/* Status filter */}
-        <div className="flex flex-col gap-3 border-b border-[#7F1D1D]/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-brand/10 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-sm font-medium text-gray-600">
+            <span className="mr-1 text-sm font-medium text-ink-muted-strong">
               Filter by status:
             </span>
 
@@ -296,8 +296,8 @@ const AllUsersPage = () => {
                 type="button"
                 onClick={() => setStatusFilter(filter.value)}
                 className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${statusFilter === filter.value
-                    ? "border-[#7F1D1D] bg-[#7F1D1D] text-white"
-                    : "border-[#7F1D1D]/20 bg-white text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
+                    ? "border-brand bg-brand-fill text-white"
+                    : "border-brand/20 bg-surface text-brand hover:bg-brand/10"
                   }`}
               >
                 {filter.label}
@@ -305,27 +305,27 @@ const AllUsersPage = () => {
             ))}
           </div>
 
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-ink-muted">
             {filteredUsers.length} user
             {filteredUsers.length === 1 ? "" : "s"} found
           </p>
         </div>
 
         {loading ? (
-          <div className="p-10 text-center text-sm text-gray-500">
+          <div className="p-10 text-center text-sm text-ink-muted">
             Loading users...
           </div>
         ) : filteredUsers.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#7F1D1D]/10 text-[#7F1D1D]">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand/10 text-brand">
               <Users className="h-8 w-8" />
             </div>
 
-            <h3 className="mt-4 text-lg font-semibold text-[#252525]">
+            <h3 className="mt-4 text-lg font-semibold text-ink">
               No users found
             </h3>
 
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-ink-muted">
               There are no users matching this status filter.
             </p>
           </div>
@@ -355,7 +355,7 @@ const AllUsersPage = () => {
                         <div className="flex items-center gap-3">
                           <Avatar
                             size="lg"
-                            className="ring-2 ring-[#7F1D1D]/10"
+                            className="ring-2 ring-brand/10"
                           >
                             {imageUrl && (
                               <AvatarImage
@@ -364,18 +364,18 @@ const AllUsersPage = () => {
                               />
                             )}
 
-                            <AvatarFallback className="bg-[#7F1D1D] font-semibold text-white">
+                            <AvatarFallback className="bg-brand-fill font-semibold text-white">
                               {fallbackLetter}
                             </AvatarFallback>
                           </Avatar>
 
-                          <span className="font-medium text-[#252525]">
+                          <span className="font-medium text-ink">
                             {user.name || "Unknown User"}
                           </span>
                         </div>
                       </TableCell>
 
-                      <TableCell className="text-gray-600">
+                      <TableCell className="text-ink-muted-strong">
                         {user.email || "N/A"}
                       </TableCell>
 
@@ -389,13 +389,13 @@ const AllUsersPage = () => {
 
                       <TableCell className="text-right">
                         {isBlocked ? (
-                          <span className="text-xs text-gray-400">
+                          <span className="text-xs text-ink-subtle">
                             View only
                           </span>
                         ) : (
                           <DropdownMenu>
                             <DropdownMenuTrigger
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-[#7F1D1D]"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-elevated hover:text-brand"
                               aria-label={`Actions for ${user.name}`}
                             >
                               <MoreVertical className="h-5 w-5" />
@@ -469,14 +469,14 @@ const AllUsersPage = () => {
           </div>
         )}
 
-        <div className="border-t border-[#7F1D1D]/10 px-4 py-3">
-          <p className="text-sm text-gray-500">
+        <div className="border-t border-brand/10 px-4 py-3">
+          <p className="text-sm text-ink-muted">
             Showing{" "}
-            <span className="font-semibold text-[#252525]">
+            <span className="font-semibold text-ink">
               {filteredUsers.length}
             </span>{" "}
             of{" "}
-            <span className="font-semibold text-[#252525]">
+            <span className="font-semibold text-ink">
               {users.length}
             </span>{" "}
             users
@@ -496,7 +496,7 @@ const AllUsersPage = () => {
             <AlertDialogTitle>{config?.title}</AlertDialogTitle>
 
             <AlertDialogDescription>
-              <span className="font-semibold text-[#252525]">
+              <span className="font-semibold text-ink">
                 {pendingAction?.user?.name}
               </span>{" "}
               ({pendingAction?.user?.email}). {config?.description}

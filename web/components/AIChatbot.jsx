@@ -83,7 +83,7 @@ export default function AIChatbot() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-label={isOpen ? "Close AI chatbot" : "Open AI chatbot"}
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-[#7F1D1D] px-4 py-3 text-white shadow-xl transition-all duration-300 hover:scale-105 hover:bg-[#991B1B] active:scale-95"
+        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-brand-fill px-4 py-3 text-white shadow-xl transition-all duration-300 hover:scale-105 hover:bg-brand-fill-deep active:scale-95"
       >
         {isOpen ? (
           <X size={21} />
@@ -101,16 +101,16 @@ export default function AIChatbot() {
               Ask AI
             </span>
 
-            <Sparkles size={15} className="text-red-200" />
+            <Sparkles size={15} className="text-white/80" />
           </>
         )}
       </button>
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-4 z-50 flex h-[520px] w-[calc(100%-2rem)] max-w-[380px] animate-in slide-in-from-bottom-5 fade-in flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl duration-300 sm:right-6">
+        <div className="fixed bottom-24 right-4 z-50 flex h-[520px] w-[calc(100%-2rem)] max-w-[380px] animate-in slide-in-from-bottom-5 fade-in flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl duration-300 sm:right-6">
           {/* Header */}
-          <div className="flex items-center justify-between bg-[#7F1D1D] px-4 py-4 text-white">
+          <div className="flex items-center justify-between bg-brand-fill px-4 py-4 text-white">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
                 <HeartPulse size={23} />
@@ -118,7 +118,7 @@ export default function AIChatbot() {
 
               <div>
                 <h3 className="font-semibold">VitalBlood AI</h3>
-                <p className="text-xs text-red-100">
+                <p className="text-xs text-white/80">
                   Your Blood Donation Assistant
                 </p>
               </div>
@@ -134,25 +134,25 @@ export default function AIChatbot() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 space-y-4 overflow-y-auto bg-[#F5F0E8] p-4">
+          <div className="flex-1 space-y-4 overflow-y-auto bg-soft p-4">
             {messages.length === 0 && (
               <div className="space-y-4">
-                <div className="rounded-xl bg-white p-4 shadow-sm">
-                  <div className="mb-2 flex items-center gap-2 text-[#7F1D1D]">
+                <div className="rounded-xl bg-surface p-4 shadow-sm">
+                  <div className="mb-2 flex items-center gap-2 text-brand">
                     <Sparkles size={17} />
                     <p className="text-sm font-semibold">
                       Hello! How can I help you?
                     </p>
                   </div>
 
-                  <p className="text-sm leading-relaxed text-gray-600">
+                  <p className="text-sm leading-relaxed text-ink-muted-strong">
                     Ask me anything about blood donation, donor eligibility,
                     preparation, and aftercare.
                   </p>
                 </div>
 
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-gray-500">
+                  <p className="mb-2 text-xs font-semibold text-ink-muted">
                     QUICK QUESTIONS
                   </p>
 
@@ -162,7 +162,7 @@ export default function AIChatbot() {
                         key={question}
                         onClick={() => handleSend(question)}
                         disabled={loading}
-                        className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-left text-sm text-gray-700 transition hover:border-[#7F1D1D] hover:text-[#7F1D1D] disabled:opacity-50"
+                        className="w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-left text-sm text-ink-soft transition hover:border-brand hover:text-brand disabled:opacity-50"
                       >
                         {question}
                       </button>
@@ -182,8 +182,8 @@ export default function AIChatbot() {
                 <div
                   className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-3 py-2.5 text-sm leading-relaxed ${
                     item.role === "user"
-                      ? "rounded-br-none bg-[#7F1D1D] text-white"
-                      : "rounded-bl-none bg-white text-gray-700 shadow-sm"
+                      ? "rounded-br-none bg-brand-fill text-white"
+                      : "rounded-bl-none bg-surface text-ink-soft shadow-sm"
                   }`}
                 >
                   {item.content}
@@ -193,10 +193,10 @@ export default function AIChatbot() {
 
             {loading && (
               <div className="flex justify-start">
-                <div className="flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm text-gray-500 shadow-sm">
+                <div className="flex items-center gap-2 rounded-xl bg-surface px-4 py-3 text-sm text-ink-muted shadow-sm">
                   <LoaderCircle
                     size={16}
-                    className="animate-spin text-[#7F1D1D]"
+                    className="animate-spin text-brand"
                   />
                   Thinking...
                 </div>
@@ -205,8 +205,8 @@ export default function AIChatbot() {
           </div>
 
           {/* Medical Disclaimer */}
-          <div className="border-t border-gray-100 bg-white px-4 py-2">
-            <p className="text-center text-[10px] leading-relaxed text-gray-500">
+          <div className="border-t border-line-soft bg-surface px-4 py-2">
+            <p className="text-center text-[10px] leading-relaxed text-ink-muted">
               AI provides general information only. Consult a healthcare
               professional for personal medical advice.
             </p>
@@ -218,7 +218,7 @@ export default function AIChatbot() {
               e.preventDefault();
               handleSend();
             }}
-            className="flex items-center gap-2 border-t border-gray-100 bg-white p-3"
+            className="flex items-center gap-2 border-t border-line-soft bg-surface p-3"
           >
             <input
               type="text"
@@ -226,13 +226,13 @@ export default function AIChatbot() {
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Ask about blood donation..."
               disabled={loading}
-              className="min-w-0 flex-1 rounded-full border border-gray-200 px-4 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#7F1D1D] disabled:opacity-50"
+              className="min-w-0 flex-1 rounded-full border border-line bg-surface px-4 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-subtle focus:border-brand disabled:opacity-50"
             />
 
             <button
               type="submit"
               disabled={!message.trim() || loading}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#7F1D1D] text-white transition hover:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-fill text-white transition hover:bg-brand-fill-deep disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Send message"
             >
               <Send size={17} />

@@ -13,6 +13,7 @@ import {
     LogOut,
     Menu,
     Wallet,
+    SunMoon,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet";
+import ThemeToggle from "@/components/theme/ThemeToggle";
 
 import { authClient, useSession } from "@/lib/auth-client";
 import { ROLE_LABELS } from "@/lib/donation-constants";
@@ -115,42 +117,51 @@ const SidebarContent = ({
             onClick={onNavigate}
             className="mb-4 flex shrink-0 items-center gap-2"
         >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#7F1D1D] text-xl font-bold text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-fill text-xl font-bold text-white">
                 V
             </div>
 
-            <span className="text-xl font-bold text-[#7F1D1D]">
+            <span className="text-xl font-bold text-brand">
                 VitalBlood
             </span>
         </Link>
 
-        <Separator className="mb-4 shrink-0 bg-[#7F1D1D]/10" />
+        <Separator className="mb-4 shrink-0 bg-brand/10" />
 
         {/* User info */}
         {!isPending && user && (
-            <div className="mb-4 flex shrink-0 items-center gap-3 rounded-xl border border-[#7F1D1D]/10 bg-white p-3">
+            <div className="mb-4 flex shrink-0 items-center gap-3 rounded-xl border border-brand/10 bg-surface p-3">
                 {user.image ? (
                     <img
                         src={user.image}
                         alt={user.name || "User"}
-                        className="h-9 w-9 shrink-0 rounded-full border border-[#7F1D1D]/20 object-cover"
+                        className="h-9 w-9 shrink-0 rounded-full border border-brand/20 object-cover"
                     />
                 ) : (
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7F1D1D] text-sm font-bold text-white">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-fill text-sm font-bold text-white">
                         {user.name?.charAt(0)?.toUpperCase() || "U"}
                     </div>
                 )}
 
                 <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#252525]">
+                    <p className="truncate text-sm font-semibold text-ink">
                         {user.name}
                     </p>
-                    <p className="text-xs font-medium text-[#7F1D1D]">
+                    <p className="text-xs font-medium text-brand">
                         {ROLE_LABELS[role] || "Donor"}
                     </p>
                 </div>
             </div>
         )}
+
+        {/* Appearance */}
+        <div className="mb-4 flex shrink-0 items-center justify-between rounded-xl border border-brand/10 bg-surface px-3 py-2">
+            <span className="flex items-center gap-2 text-sm font-medium text-ink-muted-strong">
+                <SunMoon className="h-4 w-4 text-brand" />
+                Theme
+            </span>
+            <ThemeToggle plain />
+        </div>
 
         {/* Navigation */}
         <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto">
@@ -160,7 +171,7 @@ const SidebarContent = ({
                     {[0, 1, 2, 3].map((item) => (
                         <div
                             key={item}
-                            className="h-9 w-full animate-pulse rounded-lg bg-[#7F1D1D]/10"
+                            className="h-9 w-full animate-pulse rounded-lg bg-brand/10"
                         />
                     ))}
                 </div>
@@ -184,8 +195,8 @@ const SidebarContent = ({
                             <Button
                                 variant="ghost"
                                 className={`h-auto w-full justify-start gap-3 whitespace-normal py-2 text-left ${isActive
-                                    ? "bg-[#7F1D1D] text-white hover:bg-[#7F1D1D] hover:text-white"
-                                    : "text-[#252525] hover:bg-[#7F1D1D]/10 hover:text-[#7F1D1D]"
+                                    ? "bg-brand-fill text-white hover:bg-brand-fill hover:text-white"
+                                    : "text-ink hover:bg-brand/10 hover:text-brand"
                                     }`}
                             >
                                 <Icon className="h-5 w-5 shrink-0" />
@@ -197,7 +208,7 @@ const SidebarContent = ({
             )}
         </nav>
 
-        <Separator className="my-3 shrink-0 bg-[#7F1D1D]/10" />
+        <Separator className="my-3 shrink-0 bg-brand/10" />
 
         {/* Logout */}
         <Button
@@ -206,9 +217,9 @@ const SidebarContent = ({
                 onLogout();
             }}
             variant="ghost"
-            className="group h-11 w-full shrink-0 justify-start gap-3 rounded-xl border border-[#7F1D1D]/10 bg-white px-3 text-sm font-semibold text-[#7F1D1D] shadow-sm transition-all hover:border-[#DC2626]/20 hover:bg-[#DC2626]/5 hover:text-[#DC2626]"
+            className="group h-11 w-full shrink-0 justify-start gap-3 rounded-xl border border-brand/10 bg-surface px-3 text-sm font-semibold text-brand shadow-sm transition-all hover:border-brand-accent/20 hover:bg-brand-accent/5 hover:text-brand-accent"
         >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#7F1D1D]/10 text-[#7F1D1D] transition-colors group-hover:bg-[#DC2626]/10 group-hover:text-[#DC2626]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand transition-colors group-hover:bg-brand-accent/10 group-hover:text-brand-accent">
                 <LogOut className="h-4 w-4" />
             </span>
             Logout
@@ -268,44 +279,48 @@ const Sidebar = () => {
     return (
         <>
             {/* Desktop Sidebar */}
-            <aside className="hidden h-screen w-64 shrink-0 border-r border-[#7F1D1D]/10 bg-[#F5F0E8] md:sticky md:top-0 md:block">
+            <aside className="hidden h-screen w-64 shrink-0 border-r border-brand/10 bg-sidebar-bg md:sticky md:top-0 md:block">
                 <SidebarContent {...sidebarProps} />
             </aside>
 
             {/* Mobile Sidebar */}
-            <div className="fixed left-0 right-0 top-0 z-50 flex items-center justify-between border-b border-[#7F1D1D]/10 bg-[#F5F0E8] p-3 md:hidden">
+            <div className="fixed left-0 right-0 top-0 z-50 flex items-center justify-between border-b border-brand/10 bg-sidebar-bg p-3 md:hidden">
                 <Link href="/" className="flex items-center gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#7F1D1D] text-lg font-bold text-white">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-fill text-lg font-bold text-white">
                         V
                     </div>
 
-                    <span className="text-lg font-bold text-[#7F1D1D]">
+                    <span className="text-lg font-bold text-brand">
                         VitalBlood
                     </span>
                 </Link>
 
-                <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-                    <SheetTrigger
-                        type="button"
-                        aria-label="Open navigation menu"
-                        className="flex h-10 w-10 items-center justify-center rounded-md border border-[#7F1D1D]/20 text-[#7F1D1D] hover:bg-[#7F1D1D]/10"
-                    >
-                        <Menu className="h-5 w-5" />
-                    </SheetTrigger>
+                <div className="flex items-center gap-1">
+                    <ThemeToggle />
 
-                    <SheetContent
-                        side="left"
-                        className="w-64 border-r border-[#7F1D1D]/10 bg-[#F5F0E8] p-0"
-                    >
-                        <SheetTitle className="sr-only">
-                            Navigation Menu
-                        </SheetTitle>
-                        <SidebarContent
-                            {...sidebarProps}
-                            onNavigate={() => setSheetOpen(false)}
-                        />
-                    </SheetContent>
-                </Sheet>
+                    <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+                        <SheetTrigger
+                            type="button"
+                            aria-label="Open navigation menu"
+                            className="flex h-10 w-10 items-center justify-center rounded-md border border-brand/20 text-brand hover:bg-brand/10"
+                        >
+                            <Menu className="h-5 w-5" />
+                        </SheetTrigger>
+
+                        <SheetContent
+                            side="left"
+                            className="w-64 border-r border-brand/10 bg-sidebar-bg p-0"
+                        >
+                            <SheetTitle className="sr-only">
+                                Navigation Menu
+                            </SheetTitle>
+                            <SidebarContent
+                                {...sidebarProps}
+                                onNavigate={() => setSheetOpen(false)}
+                            />
+                        </SheetContent>
+                    </Sheet>
+                </div>
             </div>
         </>
     );
