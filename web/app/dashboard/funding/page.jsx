@@ -171,6 +171,7 @@ const FundingPage = () => {
   const handleGiveFund = async (event) => {
     event.preventDefault();
 
+    if (paying) return;
     if (isBlocked) return;
 
     const fundingAmount = Number(amount);
@@ -197,6 +198,7 @@ const FundingPage = () => {
     }
 
     setPaying(true);
+    let checkoutRedirectStarted = false;
 
     try {
       const response = await fetch(
@@ -235,12 +237,15 @@ const FundingPage = () => {
       }
 
       // Redirect to Stripe Checkout
+      checkoutRedirectStarted = true;
       window.location.href = result.url;
     } catch (error) {
       console.error("Funding payment error:", error);
       toast.error(error.message || "Payment initialization failed.");
     } finally {
-      setPaying(false);
+      if (!checkoutRedirectStarted) {
+        setPaying(false);
+      }
     }
   };
 
@@ -254,7 +259,24 @@ const FundingPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-page p-6 md:p-10">
+    <>
+      {paying && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-page/70 px-4 backdrop-blur-[1px]"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-5 py-4 text-sm font-medium text-ink shadow-lg">
+            <span
+              className="h-5 w-5 animate-spin rounded-full border-2 border-brand/25 border-t-brand"
+              aria-hidden="true"
+            />
+            Preparing secure payment...
+          </div>
+        </div>
+      )}
+
+      <div className="min-h-screen bg-page p-6 md:p-10">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-brand">
@@ -339,7 +361,17 @@ const FundingPage = () => {
             disabled={paying || !amount || isBlocked}
             className="bg-brand-fill text-white hover:bg-brand-fill-deep"
           >
-            {paying ? "Redirecting..." : "Give Fund"}
+            {paying ? (
+              <span className="flex items-center gap-2">
+                <span
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                  aria-hidden="true"
+                />
+                Preparing secure payment...
+              </span>
+            ) : (
+              "Give Fund"
+            )}
           </Button>
         </form>
       </section>
@@ -379,7 +411,8 @@ const FundingPage = () => {
           emptyMessage="You have not made any funding yet."
         />
       </section>
-    </div>
+      </div>
+    </>
   );
 };
 
